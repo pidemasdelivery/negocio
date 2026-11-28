@@ -255,7 +255,7 @@ textarea.ta:focus{border-color:#C4410C}
 .qrbox img{max-width:220px;max-height:220px;display:block}
 .hrs{display:grid;gap:6px}.hrs div{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px;color:#6B5E55}.hrs b{color:#1F1A17;text-align:right}
 .hrs i{display:block;height:10px;border-radius:999px;background:#F6EFE9;overflow:hidden}.hrs s{display:block;height:100%;background:#C4410C;border-radius:999px}
-.rojo{color:#B42318!important;border-color:#F4C7C3!important}
+.rojo:not(.b){color:#B42318!important;border-color:#F4C7C3!important}
 ::slotted(*){display:block}
 `;
 
