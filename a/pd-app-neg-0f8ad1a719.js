@@ -1,20 +1,21 @@
-window.pdAbrirGuia=function(url,y){try{
+window.pdAbrirGuia=function(url,y,titulo){try{
+  titulo=titulo||'Guía de uso';
   var old=document.querySelector('pd-guia-visor');if(old&&old.__cerrar)old.__cerrar();
-  try{sessionStorage.setItem('pdGuiaUrl',url)}catch(_){}
+  try{sessionStorage.setItem('pdGuiaUrl',url);sessionStorage.setItem('pdGuiaT',titulo)}catch(_){}
   var host=document.createElement('pd-guia-visor');
   host.style.cssText='all:initial;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:block;background:#FFF9F5;overscroll-behavior:none';
   var r=host.attachShadow({mode:'open'});
-  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Cerrar guía"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">Guía de uso</span></div><div class="c"><iframe title="Guía de uso" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
+  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">'+titulo+'</span></div><div class="c"><iframe title="'+titulo+'" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
   var fr=r.querySelector('iframe');
   fr.addEventListener('load',function(){try{var w=fr.contentWindow;if(y)w.scrollTo(0,y);var t=null;w.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){try{sessionStorage.setItem('pdGuiaY',String(Math.round(w.scrollY)))}catch(_){}},200)},{passive:true})}catch(_){}});
   var esc=function(e){if(e.key==='Escape'&&host.isConnected){e.stopImmediatePropagation();e.preventDefault();cerrar()}};
-  function cerrar(){host.remove();document.removeEventListener('keydown',esc,true);try{sessionStorage.removeItem('pdGuiaUrl');sessionStorage.removeItem('pdGuiaY')}catch(_){}}
+  function cerrar(){host.remove();document.removeEventListener('keydown',esc,true);try{sessionStorage.removeItem('pdGuiaUrl');sessionStorage.removeItem('pdGuiaY');sessionStorage.removeItem('pdGuiaT')}catch(_){}}
   host.__cerrar=cerrar;
   document.addEventListener('keydown',esc,true);
   r.querySelector('.x').onclick=function(){cerrar()};
   (document.body||document.documentElement).appendChild(host);
 }catch(e){window.open(url,'_blank','noopener')}};
-(function(){try{var u=sessionStorage.getItem('pdGuiaUrl');if(u&&/^https:\/\/pidemas\.pe\/guia/.test(u)){var y=parseInt(sessionStorage.getItem('pdGuiaY')||'0',10)||0;setTimeout(function(){window.pdAbrirGuia(u,y)},700)}}catch(_){}})();
+(function(){try{var u=sessionStorage.getItem('pdGuiaUrl');if(u&&/^https:\/\/pidemas\.pe\/(guia|reglamento)/.test(u)){var y=parseInt(sessionStorage.getItem('pdGuiaY')||'0',10)||0;setTimeout(function(){window.pdAbrirGuia(u,y,sessionStorage.getItem('pdGuiaT')||'')},700)}}catch(_){}})();
 /* ===== Pidemás · Negocio · app nueva =====
    Todo el panel del negocio (Inicio, Pedidos, Productos, Perfil y sus páginas) como páginas completas
    dentro de una caja aislada (Shadow DOM), con el diseño del pedido por pasos. Sin ventanas encima.
