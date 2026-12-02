@@ -83,7 +83,7 @@
           `<button type="button" class="b g" data-act="wa">${U.I.wa}Coordinar por WhatsApp</button>`+
           `<div><div class="lbl">¿Cómo quedó el pago?</div><div class="opts" data-act="pago">${[['yape_negocio','Paga todo al recibir con mi Yape','El motorizado muestra tu QR'],['solo_delivery','Me pagó productos, falta el delivery','El motorizado cobra el delivery con el QR de Pidemás'],['pagado','Cliente pagó todo, yo pago','Tú yapeas el delivery a Pidemás']].map(x=>`<button type="button" class="opt${x[0]===sel?' on':''}" data-k="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div></div>`;
         if(sel==='yape_negocio'){
-          h+=r.yape_qr_url?`<button type="button" class="qr" data-act="miqr"><span class="im" style="background-image:url('${E(r.yape_qr_url)}')"></span><span class="t"><span class="k">Tu Yape</span><span class="a">${E(r.yape_titular||r.nombre||'')}</span><span class="b2">${E(r.yape_numero||'')}</span><span class="c">El motorizado se lo mostrará al cliente</span></span></button>`+U.note('El dinero llega directo a ti. Luego Pidemás te cobra el delivery ('+M(o.costo_delivery)+').')
+          h+=r.yape_qr_url?`<button type="button" class="qr" data-act="miqr"><span class="im" style="background-image:url('${E(r.yape_qr_url)}')"></span><span class="t"><span class="k">Tu Yape</span><span class="a">${E(r.yape_titular||r.nombre||'')}</span><span class="b2">${E(r.yape_numero||'')}</span></span></button>`+U.note('El dinero llega directo a ti. Luego Pidemás te cobra el delivery ('+M(o.costo_delivery)+').')
             :U.st('Sube tu QR de Yape: el motorizado se lo mostrará al cliente.','mal')+`<button type="button" class="b o" data-act="subirqr">Subir mi QR</button>`;
         }else if(sel==='pagado'){
           const md=(window.__pdxD=window.__pdxD||{})[id]||'';
@@ -94,7 +94,7 @@
           if(!cfg){h+=U.note('Cargando el Yape de Pidemás…')+`<button type="button" class="b" data-act="yapere">Reintentar</button>`;if(window.pdYapeCfgCargar)window.pdYapeCfgCargar()}
           else if(!window.pdYapeCfgCompleto()){h+=U.st('Pidemás aún no completó su Yape (falta el '+(cfg.url?'número':'QR')+'). Escríbele a Pidemás para pagarle el delivery.','mal')+`<button type="button" class="b" data-act="yapere">Volver a revisar</button>`}
           else{
-          h+=`<div class="qr" style="cursor:default"><span class="im" style="background-image:url('${E(cfg.url)}')"></span><span class="t"><span class="k">Yapea ${M(o.costo_delivery)} a Pidemás</span><span class="a">${E(cfg.titular||'Pidemás')}</span><span class="b2">${E(cfg.numero)}</span><span class="c">Pedido ${E(U.ref(id))}</span></span></div>`+
+          h+=`<div class="qr" style="cursor:default"><span class="im" style="background-image:url('${E(cfg.url)}')"></span><span class="t"><span class="k">Yapea ${M(o.costo_delivery)} a Pidemás</span><span class="a">${E(cfg.titular||'Pidemás')}</span><span class="b2">${E(cfg.numero)}</span></span></div>`+
             `<button type="button" class="b" data-act="copyyape">Copiar número de Yape</button>`+
             (window.pdxTieneCaptura&&window.pdxTieneCaptura(id)?U.st('Captura enviada · ya puedes confirmar','ok'):U.note('Cuando yapees, sube la captura aquí. Sin ella Pidemás no puede asignar el motorizado.')+`<button type="button" class="b o" data-act="captura">Subir captura del pago</button>`);
           }
