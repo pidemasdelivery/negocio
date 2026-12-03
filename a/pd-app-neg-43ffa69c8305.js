@@ -416,15 +416,14 @@ textarea.ta:focus{border-color:#C4410C}
     return PID.map(n=>({key:'n:'+n.id,t:T(n.creado_en),cat:'pidemas',tit:n.titulo||'Mensaje de Pidemás',msg:n.mensaje||'',pid:1,id:n.id})).concat(base).sort((a,b)=>b.t-a.t);
   }
   /* Mensajes que Pidemás envía a este negocio (notificaciones sin pedido) */
-  let PID=[],pidT=0,pidUid=null;
+  let PID=[],pidT=0;
   function pidCargar(f){
     if(!f&&Date.now()-pidT<60000)return;pidT=Date.now();
     Promise.resolve().then(async()=>{
-      if(!pidUid){const s=await D().auth.getSession();pidUid=(s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.id)||null}
-      if(!pidUid)return;
-      const r=await D().from('notificaciones').select('id,titulo,mensaje,leida,creado_en').eq('usuario_id',pidUid).eq('tipo','sistema').is('pedido_id',null).order('creado_en',{ascending:false}).limit(40);
+      const r0=R();if(!r0||!r0.id)return;
+      const r=await D().from('avisos_negocio').select('id,titulo,mensaje,leido_en,creado_en').eq('negocio_id',r0.id).order('creado_en',{ascending:false}).limit(40);
       if(r.error||!r.data)return;
-      const k=r.data.map(x=>x.id+(x.leida?1:0)).join();
+      const k=r.data.map(x=>x.id+(x.leido_en?1:0)).join();
       if(k!==PID.k){PID=r.data;PID.k=k;key='';pintar()}
     }).catch(()=>{});
   }
@@ -1073,7 +1072,7 @@ textarea.ta:focus{border-color:#C4410C}
       case 'dx:add':F.desc.ex.push({id:'',n:'',p:''});key='';pintar();break;
       case 'k:ver':F.clave.ver=!F.clave.ver;key='';pintar();break;
       case 'k:guardar':await ocupado(claveGuardar);break;
-      case 'av:leer':LS.set('pdn-avisos-visto',String(Date.now()));if(pidUid&&PID.some(x=>!x.leida))D().from('notificaciones').update({leida:true,leida_en:new Date().toISOString()}).eq('usuario_id',pidUid).eq('leida',false).eq('tipo','sistema').is('pedido_id',null).then(()=>pidCargar(true),()=>{});key='';pintar();break;
+      case 'av:leer':LS.set('pdn-avisos-visto',String(Date.now()));{const r0=R();if(r0&&r0.id&&PID.some(x=>!x.leido_en))D().from('avisos_negocio').update({leido_en:new Date().toISOString()}).eq('negocio_id',r0.id).is('leido_en',null).then(()=>pidCargar(true),()=>{})}key='';pintar();break;
     }
   }
   /* Lo que antes abría ventanas viejas ahora va a sus páginas nuevas */
