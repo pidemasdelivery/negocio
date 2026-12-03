@@ -411,8 +411,24 @@ textarea.ta:focus{border-color:#C4410C}
         add('camino',T(o.en_camino_en),'motorizado',mo+' recogió el pedido','Va camino al cliente'+(c?' '+c:'')+'.')}
       add('entregado',T(o.entregado_en),'pedidos','Pedido entregado','El cliente'+(c?' '+c:'')+' ya recibió su pedido.');
       if(est(o)==='cancelado')add('cancel',T(o.cancelado_en||o.creado_en),'pedidos','Pedido anulado',o.motivo_cancelacion?'Motivo: '+o.motivo_cancelacion:'No lo prepares.')});
-    return ev.sort((a,b)=>b.t-a.t).slice(0,80);
+    pidCargar();
+    const base=ev.sort((a,b)=>b.t-a.t).slice(0,80);
+    return PID.map(n=>({key:'n:'+n.id,t:T(n.creado_en),cat:'pidemas',tit:n.titulo||'Mensaje de Pidemás',msg:n.mensaje||'',pid:1,id:n.id})).concat(base).sort((a,b)=>b.t-a.t);
   }
+  /* Mensajes que Pidemás envía a este negocio (notificaciones sin pedido) */
+  let PID=[],pidT=0,pidUid=null;
+  function pidCargar(f){
+    if(!f&&Date.now()-pidT<60000)return;pidT=Date.now();
+    Promise.resolve().then(async()=>{
+      if(!pidUid){const s=await D().auth.getSession();pidUid=(s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.id)||null}
+      if(!pidUid)return;
+      const r=await D().from('notificaciones').select('id,titulo,mensaje,leida,creado_en').eq('usuario_id',pidUid).eq('tipo','sistema').is('pedido_id',null).order('creado_en',{ascending:false}).limit(40);
+      if(r.error||!r.data)return;
+      const k=r.data.map(x=>x.id+(x.leida?1:0)).join();
+      if(k!==PID.k){PID=r.data;PID.k=k;key='';pintar()}
+    }).catch(()=>{});
+  }
+  setInterval(()=>pidCargar(),60000);
   const visto=()=>Number(LS.get('pdn-avisos-visto','0'))||0;
   const noLeidos=()=>eventos().filter(e=>e.t>visto()).length;
 
@@ -420,6 +436,7 @@ textarea.ta:focus{border-color:#C4410C}
   function inicio(){
     const r=R()||{},nom=sedeSep(r.nombre)[0]||'Mi negocio',lg=logoDe(r);const nv=nuevos(),cu=curso(),st=estado();
     let h=`<div class="dsp${st.on?'':' off'}"><span class="pt"></span><span style="flex:1 1 0%;min-width:0"><b style="display:block;font-size:16px">${E(st.t)}</b><span style="font-size:13px;color:#6B5E55">${E(st.s)}</span></span><button type="button" class="bt" data-a="p:pausa">${st.pausa?IC.play+'Reanudar':IC.pause+'Pausar'}</button></div>`;
+    {const pn=(PID||[]).find(x=>T(x.creado_en)>visto());if(pn)h+=`<button type="button" class="av2" style="border-color:#EBB896;background:#FFF9F5" data-a="p:avisos"><span class="ic">${IC.bell}</span><span class="tx"><b>${E(pn.titulo||'Mensaje de Pidemás')}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(pn.mensaje||'')}</span><small>Mensaje de Pidemás · toca para leerlo</small></span><span class="pt"></span></button>`}
     nv.forEach((o,i)=>h+=(i===0?`<div class="kick">${nv.length>1?'Pedidos nuevos':'Pedido nuevo'}</div>`:'')+tarjeta(o,true));
     cu.forEach((o,i)=>h+=(i===0?`<div class="kick">${cu.length>1?'Pedidos en curso':'Pedido en curso'}</div>`:'')+tarjeta(o,i===0&&!nv.length));
     if(!nv.length&&!cu.length)h+=`<div class="vac">No tienes pedidos en curso.<br>Te avisamos con sonido cuando llegue uno.</div>`;
@@ -435,7 +452,8 @@ textarea.ta:focus{border-color:#C4410C}
     const f=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Lima'}).replace('.','');
     return {head:`<div class="hd"><span class="ava"${lg?` style="background-image:url('${E(lg)}')"`:''}>${lg?'':ini(nom)}</span><div style="flex:1 1 0%;min-width:0"><div class="kick" style="color:#6B5E55">${E(f)}</div><div class="h1" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Hola, ${E(nom)}</div></div><button type="button" class="ib" data-a="ayuda" aria-label="Soporte">${IC.help}</button><button type="button" class="ib" data-a="p:avisos" aria-label="Avisos">${IC.bell}${nb?`<span class="bd">${nb>99?'99+':nb}</span>`:''}</button></div>`,body:h};
   }
-  function enlace(){try{return (window.getEnlaceIndividualCarta&&getEnlaceIndividualCarta())||($('miEnlaceCartaUrl')||{}).value||''}catch(e){return ''}}
+  const slugUrl=()=>{const r=R();return r&&r.slug?'https://pidemas.pe/'+r.slug:''};
+  function enlace(){try{const su=slugUrl();if(su)return su;return (window.getEnlaceIndividualCarta&&getEnlaceIndividualCarta())||($('miEnlaceCartaUrl')||{}).value||''}catch(e){return ''}}
 
   let entLim=30;
   const entTodos=()=>BO().filter(o=>est(o)==='entregado').sort((a,b)=>new Date(b.entregado_en||b.creado_en)-new Date(a.entregado_en||a.creado_en));
@@ -891,8 +909,8 @@ textarea.ta:focus{border-color:#C4410C}
   /* =============== AVISOS =============== */
   function avisos(){
     const ev=eventos(),v=visto();const L=ev.filter(e=>F.av==='todos'||e.cat===F.av);
-    let h=`<div class="chips">${[['todos','Todos'],['pedidos','Pedidos'],['motorizado','Motorizado']].map(x=>`<button type="button" data-av="${x[0]}" class="${F.av===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-    h+=L.length?L.map(n=>`<button type="button" class="av2" data-o="${E(n.id)}"><span class="ic">${n.cat==='motorizado'?S('<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h2.5"/><path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.12 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z"/><path d="M19 18v.01"/>'):IC.box}</span><span class="tx"><b>${E(n.tit)}</b><span>${E(n.msg)}</span><small>${E(fecha(n.t))} · Ver pedido ${E(ref(n.id))}</small></span>${n.t>v?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de los últimos 2 días.</div>';
+    let h=`<div class="chips">${[['todos','Todos'],['pedidos','Pedidos'],['motorizado','Motorizado'],['pidemas','Pidemás']].map(x=>`<button type="button" data-av="${x[0]}" class="${F.av===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+    h+=L.length?L.map(n=>n.pid?`<div class="av2"><span class="ic">${IC.bell}</span><span class="tx"><b>${E(n.tit)}</b><span style="white-space:pre-line">${E(n.msg)}</span><small>${E(fecha(n.t))} · Mensaje de Pidemás</small></span>${n.t>v?'<span class="pt"></span>':''}</div>`:`<button type="button" class="av2" data-o="${E(n.id)}"><span class="ic">${n.cat==='motorizado'?S('<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h2.5"/><path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.12 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z"/><path d="M19 18v.01"/>'):IC.box}</span><span class="tx"><b>${E(n.tit)}</b><span>${E(n.msg)}</span><small>${E(fecha(n.t))} · Ver pedido ${E(ref(n.id))}</small></span>${n.t>v?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de los últimos 2 días.</div>';
     if(ev.some(e=>e.t>v))h+=`<button type="button" class="b" style="height:46px" data-a="av:leer">${IC.check}Marcar todo como leído</button>`;
     return {head:top('Notificaciones','Avisos',null,true),body:h};
   }
@@ -1026,8 +1044,8 @@ textarea.ta:focus{border-color:#C4410C}
       case 'ayuda':if(window.pdVentana){const v=await window.pdVentana({ic:'q',titulo:'¿En qué te ayudamos?',html:'<p>Revisa la guía con capturas de cada paso, o escríbenos por WhatsApp.</p>',botones:[{k:'g',t:'Ver la guía paso a paso',sub:'Carta, pedidos, pago y entrega',c:'o'},{k:'w',t:'Escribir a Pidemás',sub:'Te respondemos por WhatsApp',c:'g'}]});if(v==='g'){window.pdAbrirGuia('https://pidemas.pe/guia/');break}if(v!=='w')break}wa('https://wa.me/'+adminTel()+'?text='+encodeURIComponent('Hola, soy del negocio '+((R()||{}).nombre||'')+' en Pidemás y necesito ayuda.'));break;
       case 'copiar':{const u=enlace();if(!u)break;const ok=()=>{a.textContent='¡Copiado!';a.classList.add('ok');setTimeout(()=>{key='';pintar()},1600)};
         if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>aviso(u));else{const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){}ta.remove()}break}
-      case 'compartir':{const w=$('compartirEnlaceCarta');if(w)w.click();else{const u=enlace();if(u)wa('https://wa.me/?text='+encodeURIComponent('Pide aquí: '+u))}break}
-      case 'vertienda':{const v=$('verMiCarta');if(v)v.click();else{const u=enlace();if(u)window.open(u,'_blank','noopener')}break}
+      case 'compartir':{const w=$('compartirEnlaceCarta');if(w&&!slugUrl())w.click();else{const u=enlace();if(u)wa('https://wa.me/?text='+encodeURIComponent('Pide aquí: '+u))}break}
+      case 'vertienda':{const v=$('verMiCarta');if(v&&!slugUrl())v.click();else{const u=enlace();if(u)window.open(u,'_blank','noopener')}break}
       case 'nuevo':F.prod=prodNuevo(null);ir(tab,'producto');break;
       case 'pr:vis':F.prod.vis=!F.prod.vis;key='';pintar();break;
       case 'pr:quitarfoto':F.prod.quitar=true;F.prod.file=null;F.prod.prev='';key='';pintar();break;
@@ -1055,7 +1073,7 @@ textarea.ta:focus{border-color:#C4410C}
       case 'dx:add':F.desc.ex.push({id:'',n:'',p:''});key='';pintar();break;
       case 'k:ver':F.clave.ver=!F.clave.ver;key='';pintar();break;
       case 'k:guardar':await ocupado(claveGuardar);break;
-      case 'av:leer':LS.set('pdn-avisos-visto',String(Date.now()));key='';pintar();break;
+      case 'av:leer':LS.set('pdn-avisos-visto',String(Date.now()));if(pidUid&&PID.some(x=>!x.leida))D().from('notificaciones').update({leida:true,leida_en:new Date().toISOString()}).eq('usuario_id',pidUid).eq('leida',false).eq('tipo','sistema').is('pedido_id',null).then(()=>pidCargar(true),()=>{});key='';pintar();break;
     }
   }
   /* Lo que antes abría ventanas viejas ahora va a sus páginas nuevas */
