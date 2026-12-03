@@ -429,13 +429,17 @@ textarea.ta:focus{border-color:#C4410C}
   }
   setInterval(()=>pidCargar(),60000);
   const visto=()=>Number(LS.get('pdn-avisos-visto','0'))||0;
-  const noLeidos=()=>eventos().filter(e=>e.t>visto()).length;
+  const LEI=()=>{try{return new Set(JSON.parse(LS.get('pdn-avisos-leidos','[]')))}catch(_){return new Set()}};
+  const esNuevo=e=>e.t>visto()&&!LEI().has(e.key);
+  function marcarLeido(e){try{const S2=LEI();S2.add(e.key);LS.set('pdn-avisos-leidos',JSON.stringify([...S2].slice(-300)))}catch(_){}
+    if(e.pid){const r0=R();if(r0&&r0.id){const x=PID.find(y=>String(y.id)===String(e.id));if(x&&!x.leido_en){x.leido_en=new Date().toISOString();D().from('avisos_negocio').update({leido_en:x.leido_en}).eq('id',e.id).eq('negocio_id',r0.id).then(()=>{},()=>{})}}}}
+  const noLeidos=()=>eventos().filter(esNuevo).length;
 
   /* =============== INICIO =============== */
   function inicio(){
     const r=R()||{},nom=sedeSep(r.nombre)[0]||'Mi negocio',lg=logoDe(r);const nv=nuevos(),cu=curso(),st=estado();
     let h=`<div class="dsp${st.on?'':' off'}"><span class="pt"></span><span style="flex:1 1 0%;min-width:0"><b style="display:block;font-size:16px">${E(st.t)}</b><span style="font-size:13px;color:#6B5E55">${E(st.s)}</span></span><button type="button" class="bt" data-a="p:pausa">${st.pausa?IC.play+'Reanudar':IC.pause+'Pausar'}</button></div>`;
-    {const pn=(PID||[]).find(x=>T(x.creado_en)>visto());if(pn)h+=`<button type="button" class="av2" style="border-color:#EBB896;background:#FFF9F5" data-a="p:avisos"><span class="ic">${IC.bell}</span><span class="tx"><b>${E(pn.titulo||'Mensaje de Pidemás')}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(pn.mensaje||'')}</span><small>Mensaje de Pidemás · toca para leerlo</small></span><span class="pt"></span></button>`}
+    {const pn=(PID||[]).find(x=>T(x.creado_en)>visto()&&!LEI().has('n:'+x.id));if(pn)h+=`<button type="button" class="av2" style="border-color:#EBB896;background:#FFF9F5" data-a="p:avisos"><span class="ic">${IC.bell}</span><span class="tx"><b>${E(pn.titulo||'Mensaje de Pidemás')}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(pn.mensaje||'')}</span><small>Mensaje de Pidemás · toca para leerlo</small></span><span class="pt"></span></button>`}
     nv.forEach((o,i)=>h+=(i===0?`<div class="kick">${nv.length>1?'Pedidos nuevos':'Pedido nuevo'}</div>`:'')+tarjeta(o,true));
     cu.forEach((o,i)=>h+=(i===0?`<div class="kick">${cu.length>1?'Pedidos en curso':'Pedido en curso'}</div>`:'')+tarjeta(o,i===0&&!nv.length));
     if(!nv.length&&!cu.length)h+=`<div class="vac">No tienes pedidos en curso.<br>Te avisamos con sonido cuando llegue uno.</div>`;
@@ -924,8 +928,9 @@ textarea.ta:focus{border-color:#C4410C}
   function avisos(){
     const ev=eventos(),v=visto();const L=ev.filter(e=>F.av==='todos'||e.cat===F.av);
     let h=`<div class="chips">${[['todos','Todos'],['pedidos','Pedidos'],['motorizado','Motorizado'],['pidemas','Pidemás']].map(x=>`<button type="button" data-av="${x[0]}" class="${F.av===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-    h+=L.length?L.map(n=>n.pid?`<div class="av2"><span class="ic">${IC.bell}</span><span class="tx"><b>${E(n.tit)}</b><span style="white-space:pre-line">${E(n.msg)}</span><small>${E(fecha(n.t))} · Mensaje de Pidemás</small></span>${n.t>v?'<span class="pt"></span>':''}</div>`:`<button type="button" class="av2" data-o="${E(n.id)}"><span class="ic">${n.cat==='motorizado'?S('<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h2.5"/><path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.12 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z"/><path d="M19 18v.01"/>'):IC.box}</span><span class="tx"><b>${E(n.tit)}</b><span>${E(n.msg)}</span><small>${E(fecha(n.t))} · Ver pedido ${E(ref(n.id))}</small></span>${n.t>v?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de los últimos 2 días.</div>';
-    if(ev.some(e=>e.t>v))h+=`<button type="button" class="b" style="height:46px" data-a="av:leer">${IC.check}Marcar todo como leído</button>`;
+    h+=L.length?L.map(n=>`<button type="button" class="av2" data-ad="${E(n.key)}"><span class="ic">${n.pid?IC.bell:n.cat==='motorizado'?S('<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h2.5"/><path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.12 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z"/><path d="M19 18v.01"/>'):IC.box}</span><span class="tx"><b>${E(n.tit)}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(n.msg)}</span><small>${E(fecha(n.t))} · ${n.pid?'Mensaje de Pidemás':'Toca para ver el detalle'}</small></span>${esNuevo(n)?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de los últimos 2 días.</div>';
+    if(ev.some(esNuevo))h+=`<button type="button" class="b" style="height:46px" data-a="av:leer">${IC.check}Marcar todo como leído</button>`;
+    {const d=F.avd&&ev.find(e=>e.key===F.avd);if(d)h+=`<div style="position:fixed;inset:0;z-index:50;background:rgba(31,26,23,.45);display:flex;align-items:flex-end" data-a="ad:cerrar"><div style="background:#FFF;width:100%;max-height:85%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-sizing:border-box"><div style="font-size:12px;font-weight:700;color:#6B5E55">${E(fecha(d.t))}</div><div style="font-size:20px;font-weight:800;margin:6px 0 10px">${E(d.tit)}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line;color:#1F1A17">${E(d.msg)}</div>${d.pid?'':`<button type="button" class="b o" style="height:52px;margin-top:16px;width:100%" data-o="${E(d.id)}">Ver pedido ${E(ref(d.id))}</button>`}<button type="button" class="b" style="height:48px;margin-top:10px;width:100%" data-a="ad:cerrar">Cerrar</button></div></div>`}
     return {head:top('Notificaciones','Avisos',null,true),body:h};
   }
 
@@ -1030,6 +1035,9 @@ textarea.ta:focus{border-color:#C4410C}
     const cc=e.target.closest('[data-c]');if(cc){F.cat=F.cat===cc.dataset.c&&cc.dataset.c?'':cc.dataset.c;key='';pintar();try{const ch=root.querySelector('.chips button[data-c]');if(ch&&ch.parentElement)ch.parentElement.scrollTo({left:0,behavior:'smooth'})}catch(_){}return}
     const pp=e.target.closest('[data-p]');if(pp){const p=PR().find(x=>String(x.id)===pp.dataset.p);if(p){F.prod=prodNuevo(p);ir(tab,'producto')}return}
     const av=e.target.closest('[data-av]');if(av){F.av=av.dataset.av;key='';pintar();return}
+    const ad=e.target.closest('[data-ad]');if(ad){const ev0=eventos().find(x=>x.key===ad.dataset.ad);if(ev0){marcarLeido(ev0);F.avd=ev0.key;key='';pintar()}return}
+    if(F.avd&&e.target.closest('[data-o]')){F.avd=null}
+    {const c0=e.target.closest('[data-a="ad:cerrar"]');if(c0&&(c0===e.target||c0.tagName==='BUTTON'||c0.contains(e.target)&&e.target.closest('button')===c0)){F.avd=null;key='';pintar();return}}
     const rp=e.target.closest('[data-rp]');if(rp){F.rep=+rp.dataset.rp;key='';pintar();return}
     const o=e.target.closest('[data-o]');if(o){abrirPedido(o.dataset.o);return}
     const a=e.target.closest('[data-a]');if(!a)return;const A=a.dataset.a;
