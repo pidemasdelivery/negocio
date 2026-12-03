@@ -607,7 +607,7 @@ textarea.ta:focus{border-color:#C4410C}
   /* sede: se guarda dentro del nombre como «Nombre (Sede)»; la tienda la muestra como pastilla */
   const sedeSep=n=>{const t=String(n||'').trim(),m=t.match(/^(.*\S)\s*\(([^()]+)\)\s*$/);return m?[m[1],m[2].trim()]:[t,'']};
   const sedeJun=(n,se)=>{n=String(n||'').trim().replace(/\s+/g,' ');se=String(se||'').replace(/[()]/g,'').trim().replace(/\s+/g,' ');return n&&se?n+' ('+se+')':n};
-  function perfilNuevo(){const r=R()||{};return {nombre:sedeSep(r.nombre)[0],sede:sedeSep(r.nombre)[1],cat:r.categoria_negocio||'',desc:r.descripcion||'',tel:r.telefono||'',ruc:r.ruc||'',dir:r.direccion||'',maps:r.google_maps_url||'',lat:r.latitud??'',lng:r.longitud??'',tiempo:r.tiempo_estimado||'',activo:r.activo!==false,pub:r.ubicacion_publica!==false,msg:'',ok:''}}
+  function perfilNuevo(){const r=R()||{};return {nombre:sedeSep(r.nombre)[0],sede:sedeSep(r.nombre)[1],cat:r.categoria_negocio||'',desc:r.descripcion||'',tel:r.telefono||'',ruc:r.ruc||'',dir:r.direccion||'',maps:r.google_maps_url||'',lat:r.latitud??'',lng:r.longitud??'',tiempo:r.tiempo_estimado||'',slug:r.slug||'',slugE:'',slugT:'',activo:r.activo!==false,pub:r.ubicacion_publica!==false,msg:'',ok:''}}
   function perfil(){
     const r=R()||{};if(!F.perfil)F.perfil=perfilNuevo();const f=F.perfil,lg=logoDe(r);
     const cats=CATS.includes(f.cat)||!f.cat?CATS:[f.cat,...CATS];
@@ -617,6 +617,8 @@ textarea.ta:focus{border-color:#C4410C}
       <div class="fld"><label for="pC">Rubro</label><select id="pC" data-in="pf:cat"><option value="">Elige tu rubro</option>${cats.map(c=>`<option${c===f.cat?' selected':''}>${E(c)}</option>`).join('')}</select></div>
       <div class="fld"><label for="pD">Descripción</label><textarea id="pD" class="ta" data-in="pf:desc" maxlength="300" placeholder="Qué vendes, en pocas palabras">${E(f.desc)}</textarea></div>
       <div class="g2">${fld('pT','Teléfono','pf:tel',f.tel,{t:'tel',im:'tel',max:15})}${fld('pR','RUC','pf:ruc',f.ruc,{im:'numeric',max:11})}</div></div>`;
+    {const sg=String(f.slug||'').trim().toLowerCase(),col=f.slugE==='ok'?'#0F5E2E':f.slugE==='mal'?'#B42318':'#6B5E55';
+    h+=`<div class="cd"><div class="lbl">Enlace corto</div>${fld('pSl','Enlace de tu negocio','pf:slug',f.slug,{max:30,ph:'norkys',im:'url',ac:'off'})}<span style="display:block;font-size:13px;color:#6B5E55;margin:-4px 2px 4px">Tus clientes entrarán con pidemas.pe/${E(sg||'tu-negocio')}. Solo letras minúsculas, números y guiones (3 a 30).</span><button type="button" class="b" style="height:46px" data-a="pf:slug">Verificar disponibilidad</button>${f.slugT?`<span role="status" style="display:block;font-size:14px;margin-top:6px;color:${col}">${f.slugE==='ok'?'✓ ':f.slugE==='mal'?'✗ ':''}${E(f.slugT)}</span>`:''}</div>`}
     h+=`<div class="cd"><div class="lbl">Ubicación</div>${fld('pDi','Dirección','pf:dir',f.dir,{max:160})}<div id="pfMapa"></div><input type="hidden" id="pfLat" data-in="pf:lat" value="${E(f.lat??'')}"><input type="hidden" id="pfLng" data-in="pf:lng" value="${E(f.lng??'')}"><input type="hidden" id="pfMaps" data-in="pf:maps" value="${E(f.maps||'')}"><div class="swr"><span class="tx"><b>Mostrar mi dirección a los clientes</b><span>${f.pub?'Los clientes ven tu dirección en la tienda.':'Privada: los clientes no la ven. Solo se usa para el delivery.'} Apágalo si no tienes local para atender en persona.</span></span>${sw('pf:pub',f.pub,'Mostrar mi dirección a los clientes')}</div></div>`;
     h+=`<div class="cd"><div class="lbl">En la tienda</div>${fld('pTi','Tiempo estimado de entrega','pf:tiempo',f.tiempo,{max:20,ph:'Ej. 25–35 min'})}<div class="swr"><span class="tx"><b>Negocio visible en la tienda</b><span>Si lo apagas, los clientes no verán tu negocio.</span></span>${sw('pf:activo',f.activo,'Negocio visible',r.visible_admin===false)}</div></div>`;
     if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`;if(f.ok)h+=`<div class="msgok">${E(f.ok)}</div>`;
@@ -668,6 +670,13 @@ textarea.ta:focus{border-color:#C4410C}
       pendTxt:'Toca «Guardar cambios» para guardar la ubicación.',faltaTxt:'Falta marcar tu local en el mapa.'});
     if(fl&&!fl.contains(dir))fl.style.display='none';
   }catch(_){}},400);
+  const SLUG_MSG={vacio:'Escribe el enlace que quieres.',formato:'Usa solo letras minúsculas, números y guiones (de 3 a 30), por ejemplo: norkys',reservado:'Ese nombre no está permitido. Prueba con otro.',usado:'Ese enlace ya lo usa otro negocio. Prueba con otro.'};
+  async function slugVerificar(f){const sg=String(f.slug||'').trim().toLowerCase();
+    if(sg&&sg===String((R()||{}).slug||'')){f.slugE='ok';f.slugT='Este es tu enlace actual.';return true}
+    try{const q=await D().rpc('pd_slug_disponible',{p_slug:sg,p_negocio_id:(R()||{}).id||null});if(q.error)throw q.error;const d=q.data||{};
+      if(d.ok){f.slugE='ok';f.slugT='¡Disponible! pidemas.pe/'+sg+' está libre.';return true}
+      f.slugE='mal';f.slugT=SLUG_MSG[d.motivo]||'No disponible.';return false}
+    catch(e){f.slugE='mal';f.slugT='No se pudo verificar. Revisa tu internet.';return false}}
   async function perfilGuardar(){
     const f=F.perfil;f.msg='';f.ok='';
     if(!f.nombre.trim()){f.msg='El nombre es obligatorio.';return}
@@ -676,6 +685,12 @@ textarea.ta:focus{border-color:#C4410C}
     const ac=$('perfilActivo');if(ac){ac.checked=f.activo;ac.dataset.touched='1'}
     const ti=$('pdxTiempo');if(ti){ti.value=f.tiempo;ti.dataset.touched='1'}
     {const r=R();if(r&&(r.ubicacion_publica!==false)!==f.pub){const q=await D().from('negocios').update({ubicacion_publica:f.pub}).eq('id',r.id);if(q.error){f.msg='No se pudo guardar si tu dirección es pública: '+q.error.message;return}r.ubicacion_publica=f.pub}}
+    {const r=R(),sg=String(f.slug||'').trim().toLowerCase();
+      if(r&&sg!==String(r.slug||'')){
+        if(sg&&!(await slugVerificar(f))){f.msg='El enlace corto no está disponible. '+f.slugT;return}
+        const q=await D().from('negocios').update({slug:sg||null}).eq('id',r.id).select('id,slug').maybeSingle();
+        if(q.error||!q.data||String(q.data.slug||'')!==sg){f.slugE='mal';f.slugT=SLUG_MSG.usado;f.msg='No se pudo guardar el enlace corto. '+f.slugT;return}
+        r.slug=sg||null}}
     const box=$('perfilMsg');if(box)box.textContent='';
     try{await (window.guardarPerfilAhora||guardarPerfilAhora)()}catch(e){f.msg=String(e.message||e);return}
     const t=String(box&&box.textContent||'').trim();
@@ -996,7 +1011,7 @@ textarea.ta:focus{border-color:#C4410C}
     if(k==='pfoto'&&e.type==='change'){const fl=el.files&&el.files[0];if(fl){F.prod.file=fl;F.prod.prev=URL.createObjectURL(fl);F.prod.quitar=false;key='';el.blur();pintar()}return}
     if(k.startsWith('cn:')){F.catNew[k.slice(3)]=v;return}
     if(k.startsWith('ce:')){F.catEd[k.slice(3)]=v;return}
-    if(k.startsWith('pf:')){const c=k.slice(3);F.perfil[c]=v;
+    if(k.startsWith('pf:')){const c=k.slice(3);if(c==='slug'){const w=String(v).toLowerCase().replace(/[^a-z0-9-]/g,'');if(el.value!==w)el.value=w;F.perfil.slugE='';F.perfil.slugT='';F.perfil.slug=w;return}F.perfil[c]=v;
       if(c==='maps'){const m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m){F.perfil.lat=m[1];F.perfil.lng=m[2];const a=root.getElementById('pLa'),b=root.getElementById('pLo');if(a)a.value=m[1];if(b)b.value=m[2]}}return}
     if(k==='logo'&&e.type==='change'){const fl=el.files&&el.files[0];el.value='';if(fl)logoSubir(fl);return}
     if(k.startsWith('hA:')||k.startsWith('hC:')){F.hor.d[k.slice(3)][k[1]==='A'?'a2':'c2']=v;F.hor.dirty=true;return}
@@ -1055,6 +1070,7 @@ textarea.ta:focus{border-color:#C4410C}
       case 'pf:mapa':await perfilMapa();break;
       case 'pf:gps':if(!navigator.geolocation){aviso('Este teléfono no permite obtener la ubicación.');break}
         navigator.geolocation.getCurrentPosition(p=>perfilMapa({lat:p.coords.latitude,lng:p.coords.longitude}),er=>aviso(er&&er.code===1?'Permite el acceso a tu ubicación en el navegador.':'No se pudo obtener tu ubicación.'),{enableHighAccuracy:true,timeout:15000});break;
+      case 'pf:slug':await ocupado(async()=>{await slugVerificar(F.perfil)});key='';pintar();break;
       case 'pf:guardar':await ocupado(perfilGuardar);break;
       case 'logo:quitar':$('pdLogoDel')?.click();setTimeout(()=>{key='';pintar()},1500);break;
       case 'snd':$('pdxSnd')?.click();key='';pintar();break;
