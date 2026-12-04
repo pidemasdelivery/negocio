@@ -17,20 +17,25 @@
     const o=(typeof businessOrders!=='undefined'?businessOrders:[]).find(x=>String(x.id)===String(id));if(!o)return;
     const pago=window.__pdxP[id];
     if(!pago){show($('businessOrdersMsg'),'Primero coordina el pago con el cliente y elige cómo quedó.');document.querySelector(`[data-order="${CSS.escape(String(id))}"] .x-pChips`)?.scrollIntoView({behavior:'smooth',block:'center'});return}
-    const min=window.__pdxT[id]||15,now=new Date().toISOString();
+    const min=window.__pdxT[id]||15,now=new Date().toISOString();const prog=pdxProg(id);if(prog===false)return;
     if(pago==='yape_negocio'){const rr=(typeof restaurant!=='undefined'&&restaurant)||{};if(!rr.yape_qr_url){show($('businessOrdersMsg'),'Primero sube tu QR de Yape: el motorizado se lo mostrará al cliente para que pague.');if(typeof window.pdNegYape==='function')window.pdNegYape();return}}
     const txt={efectivo:'el motorizado cobrará todo en efectivo',yape:'el motorizado cobrará todo con Yape (QR)',yape_negocio:'el motorizado cobrará todo con TU QR de Yape (el dinero llega a tu cuenta) y luego Pidemás te cobrará el delivery',solo_delivery:'el motorizado cobrará solo el delivery',pagado:(window.__pdxD&&window.__pdxD[id]==='efectivo_moto')?'el motorizado no le cobrará nada al cliente, pero te cobrará el delivery en efectivo al recoger el pedido':'el motorizado no cobrará nada (tú ya pagaste el delivery a Pidemás)'}[pago];
     if(!(await pdConfirmar('¿Confirmas el pedido? Se enviará a Pidemás para asignar motorizado y '+txt+'.')))return;
-    const patch={estado:'confirmado',pago_acordado:pago,metodo_pago:pago==='yape_negocio'?'yape':pago==='pagado'?(o.metodo_pago||'yape'):pago==='solo_delivery'?(String(o.metodo_pago||'').toLowerCase()==='efectivo'?'efectivo':'yape'):pago,pago_confirmado:pago==='pagado',pago_negocio_confirmado:true,pago_negocio_confirmado_en:now,negocio_aceptado_en:now,tiempo_preparacion_min:min};
+    const patch={estado:'confirmado',pago_acordado:pago,metodo_pago:pago==='yape_negocio'?'yape':pago==='pagado'?(o.metodo_pago||'yape'):pago==='solo_delivery'?(String(o.metodo_pago||'').toLowerCase()==='efectivo'?'efectivo':'yape'):pago,pago_confirmado:pago==='pagado',pago_negocio_confirmado:true,pago_negocio_confirmado_en:now,negocio_aceptado_en:now,tiempo_preparacion_min:prog?null:min};
+    if(prog){patch.programado_para=prog;patch.recordatorio_prog_en=null}
     if(pago==='pagado'){
       if(window.__pdxD&&window.__pdxD[id]==='efectivo_moto'){patch.delivery_pago_negocio='efectivo_moto';patch.observaciones=[o.observaciones||'','DELIVERY: EL NEGOCIO LO PAGA EN EFECTIVO AL MOTORIZADO AL RECOGER'].filter(Boolean).join(' | ')}
       else if(window.pdxTieneCaptura&&window.pdxTieneCaptura(id)){patch.delivery_pago_negocio='captura';patch.observaciones=[o.observaciones||'','DELIVERY PAGADO POR EL NEGOCIO A PIDEMÁS (captura subida en la app)'].filter(Boolean).join(' | ')}
     }
-    await updateBusinessOrder(id,patch,'Pedido confirmado y enviado a Pidemás. Prepáralo: estará listo en '+min+' min.');
+    await updateBusinessOrder(id,patch,prog?'Pedido confirmado y enviado a Pidemás. Entrega programada: '+pdxProgTxt(prog)+'. Te avisamos 30 min antes.':'Pedido confirmado y enviado a Pidemás. Prepáralo: estará listo en '+min+' min.');
   };
+  /* Entrega programada (fecha y hora elegidas en «Programar entrega»): null si no se programó, false si la fecha no sirve */
+  function pdxProg(id){if(!(window.__pdxPO&&window.__pdxPO[id]))return null;const t=new Date((window.__pdxProg||{})[id]||'').getTime();if(!t||t<Date.now()+5*60000){try{show($('businessOrdersMsg'),'Elige la fecha y hora de la entrega programada (que sea más tarde que ahora).')}catch(_){}return false}return new Date(t).toISOString()}
+  function pdxProgTxt(iso){try{return new Date(iso).toLocaleString('es-PE',{timeZone:'America/Lima',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(_){return ''}}
   window.pdxAceptar=async function(id){
     const min=window.__pdxT[id]||15;
     if(typeof updateBusinessOrder!=='function')return;
-    await updateBusinessOrder(id,{negocio_aceptado_en:new Date().toISOString(),tiempo_preparacion_min:min},'Pedido aceptado. El motorizado y el cliente verán que estará listo en '+min+' min.');
+    const prog=pdxProg(id);if(prog===false)return;
+    await updateBusinessOrder(id,prog?{negocio_aceptado_en:new Date().toISOString(),tiempo_preparacion_min:null,programado_para:prog,recordatorio_prog_en:null}:{negocio_aceptado_en:new Date().toISOString(),tiempo_preparacion_min:min},prog?'Pedido aceptado. Entrega programada: '+pdxProgTxt(prog)+'. Te avisamos 30 min antes.':'Pedido aceptado. El motorizado y el cliente verán que estará listo en '+min+' min.');
   };
 })();
