@@ -87,7 +87,7 @@
             :U.st('Sube tu QR de Yape: el motorizado se lo mostrará al cliente.','mal')+`<button type="button" class="b o" data-act="subirqr">Subir mi QR</button>`;
         }else if(sel==='pagado'){
           const md=(window.__pdxD=window.__pdxD||{})[id]||'';
-          h+=`<div><div class="lbl">¿Cómo le pagas el delivery (${M(o.costo_delivery)}) a Pidemás?</div><div class="opts" data-act="dmodo">${[['captura','Yapeo a Pidemás','Subes la captura del pago'],['efectivo_moto','Efectivo al motorizado','Se lo das cuando recoja el pedido']].map(x=>`<button type="button" class="opt${md===x[0]?' on':''}" data-d="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div></div>`;
+          h+=`<div><div class="lbl">¿Cómo le pagas el delivery (${M(o.costo_delivery)}) a Pidemás?</div><div class="opts" data-act="dmodo">${[['captura','Yapeo a Pidemás','Yapeas y avisas aquí'],['efectivo_moto','Efectivo al motorizado','Se lo das cuando recoja el pedido']].map(x=>`<button type="button" class="opt${md===x[0]?' on':''}" data-d="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div></div>`;
           if(md==='efectivo_moto')h+=U.note('Ten listos <b>'+M(o.costo_delivery)+'</b> en efectivo. El motorizado te los cobra al recoger el pedido; el cliente ya pagó todo.');
           else if(md==='captura'){
           const cfg=(typeof window.pdYapeCfg==='function'&&window.pdYapeCfg())||null;
@@ -96,7 +96,7 @@
           else{
           h+=`<div class="qr" style="cursor:default"><span class="im" style="background-image:url('${E(cfg.url)}')"></span><span class="t"><span class="k">Yapea ${M(o.costo_delivery)} a Pidemás</span><span class="a">${E(cfg.titular||'Pidemás')}</span><span class="b2">${E(cfg.numero)}</span></span></div>`+
             `<button type="button" class="b" data-act="copyyape">Copiar número de Yape</button>`+
-            (window.pdxTieneCaptura&&window.pdxTieneCaptura(id)?U.st('Captura enviada · ya puedes confirmar','ok'):U.note('Cuando yapees, sube la captura aquí. Sin ella Pidemás no puede asignar el motorizado.')+`<button type="button" class="b o" data-act="captura">Subir captura del pago</button>`);
+            (window.pdxTieneCaptura&&window.pdxTieneCaptura(id)?U.st('Avisaste que ya yapeaste · ya puedes confirmar','ok'):U.note('Cuando yapees, toca «Ya yapeé». Pidemás confirmará que le llegó y asignará el motorizado.')+`<button type="button" class="b o" data-act="captura">Ya yapeé</button>`);
           }
           }
         }else if(sel==='solo_delivery')h+=U.note('El motorizado cobrará solo el delivery ('+M(o.costo_delivery)+') con el QR de Pidemás.');
@@ -125,7 +125,7 @@
     m.title=titles[pos]||'';m.chip='Paso '+(pos+1)+' de 4';
     if(e===0)m.cta={label:'Aceptar pedido',run:()=>{aceptado[id]=1}};
     else if(e===1){const bloq=yape(o)&&(!P[id]||(P[id]==='pagado'&&!(window.__pdxD[id]==='efectivo_moto'||(window.__pdxD[id]==='captura'&&window.pdxTieneCaptura&&window.pdxTieneCaptura(id))))||(P[id]==='yape_negocio'&&!r.yape_qr_url));
-      m.cta={label:'Confirmar y enviar a Pidemás',off:bloq,hint:bloq?(!P[id]?'Elige cómo quedó el pago para continuar':P[id]==='pagado'?(window.__pdxD[id]==='captura'?'Sube la captura del Yape del delivery para continuar':'Elige cómo pagas el delivery para continuar'):'Sube tu QR de Yape para continuar'):'',run:()=>correr('pdxConfirmar',id)};
+      m.cta={label:'Confirmar y enviar a Pidemás',off:bloq,hint:bloq?(!P[id]?'Elige cómo quedó el pago para continuar':P[id]==='pagado'?(window.__pdxD[id]==='captura'?'Yapea el delivery y toca «Ya yapeé» para continuar':'Elige cómo pagas el delivery para continuar'):'Sube tu QR de Yape para continuar'):'',run:()=>correr('pdxConfirmar',id)};
       m.alt=[{label:'Volver al paso 1',run:()=>{delete aceptado[id];PdPasos.render()}}];}
     else if(e===1.5)m.cta={label:'Pago recibido',run:()=>correr('businessConfirmPayment',id)};
     else if(e===2)m.cta={label:'Pedido listo',green:true,run:()=>correr('businessMarkReady',id)};
