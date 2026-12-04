@@ -617,6 +617,7 @@ textarea.ta:focus{border-color:#C4410C}
     const cats=CATS.includes(f.cat)||!f.cat?CATS:[f.cat,...CATS];
     let h=`<div class="ph"><label class="avaW" aria-label="Cambiar el logo"><span class="ava"${lg?` style="background-image:url('${E(lg)}')"`:''}>${lg?'':ini(f.nombre)}</span><span class="avaC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/png,image/jpeg,image/webp" data-in="logo" style="display:none"></label><div style="flex:1 1 0%;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px"><b style="font-size:20px;overflow-wrap:anywhere">${E(sedeSep(r.nombre)[0]||'Mi negocio')}</b>${sedeSep(r.nombre)[1]?`<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#FDEBDF;color:#9A330A;font-size:13px;font-weight:800;white-space:nowrap">${E(sedeSep(r.nombre)[1])}</span>`:''}</div><span class="pl${r.activo===false||r.visible_admin===false||faltaTienda(r)?' r':' g'}" style="margin-top:4px">${r.activo===false||r.visible_admin===false?'Oculto en la tienda':faltaTienda(r)?'Aún no sale en la tienda':'Visible en la tienda'}</span></div></div>`;
     if(lg)h+=`<button type="button" class="b rojo" style="height:40px" data-a="logo:quitar">Quitar logo</button>`;
+    {const pu=r.imagen_url||'';h+=`<div class="cd"><div class="lbl">Portada de tu negocio</div><div style="width:100%;aspect-ratio:16/7;border-radius:16px;overflow:hidden;background:#FDEBDD center/cover no-repeat;${pu?`background-image:url('${E(pu)}');`:''}display:flex;align-items:center;justify-content:center;color:#6B5E55;font-size:14px;font-weight:600">${pu?'':'Aún no tienes portada'}</div><span style="display:block;font-size:13px;color:#6B5E55">Es la foto grande que ven tus clientes arriba de tu negocio en la tienda. Mejor horizontal.</span><div class="btns b2"><label class="b soft" style="cursor:pointer;justify-content:center">${IC.camera}${F.portadaBusy?'Subiendo…':pu?'Cambiar portada':'Subir portada'}<input type="file" accept="image/*" data-in="portada" style="display:none"${F.portadaBusy?' disabled':''}></label>${pu?`<button type="button" class="b rojo" data-a="portada:quitar">${IC.trash}Quitar</button>`:''}</div></div>`}
     h+=`<div class="cd"><div class="lbl">Datos del negocio</div>${fld('pN','Nombre del negocio','pf:nombre',f.nombre,{max:80})}${fld('pS','Sede (opcional)','pf:sede',f.sede,{max:40,ph:'Ej. Jr. Arequipa'})}<span style="display:block;font-size:13px;color:#6B5E55;margin:-4px 2px 4px">Si tienes varios locales, escribe aquí cuál es este. En la tienda se ve como una pastilla al lado del nombre.</span>
       <div class="fld"><label for="pC">Rubro</label><select id="pC" data-in="pf:cat"><option value="">Elige tu rubro</option>${cats.map(c=>`<option${c===f.cat?' selected':''}>${E(c)}</option>`).join('')}</select></div>
       <div class="fld"><label for="pD">Descripción</label><textarea id="pD" class="ta" data-in="pf:desc" maxlength="300" placeholder="Qué vendes, en pocas palabras">${E(f.desc)}</textarea></div>
@@ -701,6 +702,29 @@ textarea.ta:focus{border-color:#C4410C}
     if(/correctamente/i.test(t)&&!/pero/i.test(t)){F.perfil=perfilNuevo();F.perfil.ok='Cambios guardados.';if(!ti){const r=R();if(r&&(r.tiempo_estimado||'')!==f.tiempo){const q=await D().from('negocios').update({tiempo_estimado:f.tiempo||null}).eq('id',r.id);if(!q.error){r.tiempo_estimado=f.tiempo||null;F.perfil.tiempo=f.tiempo}}}}
     else f.msg=t||'No se pudo guardar.';
   }
+  /* Portada del negocio (imagen_url): se achica en el teléfono y se sube al bucket «restaurantes» */
+  async function portadaPrep(fl){
+    let src=null,W=0,H=0;
+    try{if(window.createImageBitmap){const bm=await createImageBitmap(fl,{imageOrientation:'from-image'});W=bm.width;H=bm.height;src=bm}}catch(_){}
+    if(!src){let u=null;try{u=URL.createObjectURL(fl);const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('x'));i.src=u});W=im.naturalWidth;H=im.naturalHeight;src=im}catch(_){}finally{if(u)setTimeout(()=>URL.revokeObjectURL(u),30000)}}
+    if(src&&W&&H){const k=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(src,0,0,w,h);
+      let b=await new Promise(r=>cv.toBlob(r,'image/webp',0.86));if(!b||b.type!=='image/webp')b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.86));if(b)return b}
+    if(/^image\/(jpeg|png|webp|gif|avif)$/.test(fl.type)&&fl.size<=10*1024*1024)return fl;
+    throw new Error('No se pudo leer esa imagen. Prueba con otra foto.')}
+  async function portadaSubir(fl){
+    const r=R();if(!r||F.portadaBusy)return;F.portadaBusy=true;key='';pintar();
+    try{const b=await portadaPrep(fl),ext=b.type==='image/png'?'png':b.type==='image/gif'?'gif':b.type==='image/webp'?'webp':b.type==='image/avif'?'avif':'jpg';
+      const st=D().storage.from('restaurantes'),path='productos/'+r.id+'/portada-'+Date.now()+'.'+ext;
+      const up=await st.upload(path,b,{upsert:true,contentType:b.type||'image/jpeg',cacheControl:'31536000'});if(up.error)throw up.error;
+      const url=st.getPublicUrl(path).data.publicUrl,old=r.imagen_url;
+      const q=await D().from('negocios').update({imagen_url:url}).eq('id',r.id);if(q.error)throw q.error;
+      r.imagen_url=url;portadaBorrar(old);exito('Portada guardada')}
+    catch(e){aviso('No se pudo subir la portada: '+(e.message||e))}
+    finally{F.portadaBusy=false;key='';pintar()}}
+  function portadaBorrar(old){try{const mk='/storage/v1/object/public/restaurantes/',i=String(old||'').indexOf(mk);if(i>=0)D().storage.from('restaurantes').remove([decodeURIComponent(String(old).slice(i+mk.length).split('?')[0])]).catch(()=>{})}catch(_){}}
+  async function portadaQuitar(){const r=R();if(!r||!(await confirmar('¿Quitar la portada de tu negocio?')))return;
+    const q=await D().from('negocios').update({imagen_url:null}).eq('id',r.id);if(q.error){aviso('No se pudo quitar: '+q.error.message);return}
+    const old=r.imagen_url;r.imagen_url=null;portadaBorrar(old);key='';pintar()}
   function logoSubir(file){const i=$('pdLogoFile');if(!i){aviso('No se pudo subir el logo. Actualiza la app.');return}
     try{const dt=new DataTransfer();dt.items.add(file);i.files=dt.files;i.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){aviso('No se pudo subir el logo.');return}
     let n=0;const t=setInterval(()=>{key='';pintar();const m=$('pdLogoMsg');if(++n>40||(m&&m.textContent&&!/Subiendo/.test(m.textContent))){clearInterval(t);if(m&&m.textContent)(m.className==='err'?aviso:exito)(m.textContent)}},500)}
@@ -1020,6 +1044,7 @@ textarea.ta:focus{border-color:#C4410C}
     if(k.startsWith('ce:')){F.catEd[k.slice(3)]=v;return}
     if(k.startsWith('pf:')){const c=k.slice(3);if(c==='slug'){const w=String(v).toLowerCase().replace(/[^a-z0-9-]/g,'');if(el.value!==w)el.value=w;F.perfil.slugE='';F.perfil.slugT='';F.perfil.slug=w;return}F.perfil[c]=v;
       if(c==='maps'){const m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m){F.perfil.lat=m[1];F.perfil.lng=m[2];const a=root.getElementById('pLa'),b=root.getElementById('pLo');if(a)a.value=m[1];if(b)b.value=m[2]}}return}
+    if(k==='portada'&&e.type==='change'){const fl=el.files&&el.files[0];el.value='';if(fl)portadaSubir(fl);return}
     if(k==='logo'&&e.type==='change'){const fl=el.files&&el.files[0];el.value='';if(fl)logoSubir(fl);return}
     if(k.startsWith('hA:')||k.startsWith('hC:')){F.hor.d[k.slice(3)][k[1]==='A'?'a2':'c2']=v;F.hor.dirty=true;return}
     if(k.startsWith('ha:')||k.startsWith('hc:')){F.hor.d[k.slice(3)][k[1]==='a'?'a':'c']=v;F.hor.dirty=true;return}
@@ -1082,6 +1107,7 @@ textarea.ta:focus{border-color:#C4410C}
         navigator.geolocation.getCurrentPosition(p=>perfilMapa({lat:p.coords.latitude,lng:p.coords.longitude}),er=>aviso(er&&er.code===1?'Permite el acceso a tu ubicación en el navegador.':'No se pudo obtener tu ubicación.'),{enableHighAccuracy:true,timeout:15000});break;
       case 'pf:slug':await ocupado(async()=>{await slugVerificar(F.perfil)});key='';pintar();break;
       case 'pf:guardar':await ocupado(perfilGuardar);break;
+      case 'portada:quitar':await ocupado(portadaQuitar);break;
       case 'logo:quitar':$('pdLogoDel')?.click();setTimeout(()=>{key='';pintar()},1500);break;
       case 'snd':$('pdxSnd')?.click();key='';pintar();break;
       case 'probar':$('pdxTest')?.click();break;
