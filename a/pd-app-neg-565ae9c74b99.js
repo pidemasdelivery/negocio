@@ -433,7 +433,7 @@ textarea.ta:focus{border-color:#C4410C}
   const esNuevo=e=>e.t>visto()&&!LEI().has(e.key);
   function marcarLeido(e){try{const S2=LEI();S2.add(e.key);LS.set('pdn-avisos-leidos',JSON.stringify([...S2].slice(-300)))}catch(_){}
     if(e.pid){const r0=R();if(r0&&r0.id){const x=PID.find(y=>String(y.id)===String(e.id));if(x&&!x.leido_en){x.leido_en=new Date().toISOString();D().from('avisos_negocio').update({leido_en:x.leido_en}).eq('id',e.id).eq('negocio_id',r0.id).then(()=>{},()=>{})}}}}
-  const noLeidos=()=>eventos().filter(esNuevo).length;
+  const noLeidos=()=>eventos().filter(esNuevo).length+((C.pagosN&&C.pagosN.data)?C.pagosN.data.filter(x=>!x.confirmado_en&&(x.metodo==='efectivo'||!x.comprobante)).length:0);
 
   /* =============== INICIO =============== */
   function inicio(){
@@ -925,9 +925,11 @@ textarea.ta:focus{border-color:#C4410C}
   }
 
   /* =============== AVISOS =============== */
+  const pgPend=()=>{const c=cargar('pagosN',async()=>{const q=await D().from('pagos_negocio').select('*').eq('negocio_id',R().id).order('creado_en',{ascending:false}).limit(40);if(q.error)throw q.error;return q.data||[]});return ((c&&c.data)||[]).filter(x=>!x.confirmado_en&&(x.metodo==='efectivo'||!x.comprobante))};
   function avisos(){
     const ev=eventos(),v=visto();const L=ev.filter(e=>F.av==='todos'||e.cat===F.av);
     let h=`<div class="chips">${[['todos','Todos'],['pedidos','Pedidos'],['motorizado','Motorizado'],['pidemas','Pidemás']].map(x=>`<button type="button" data-av="${x[0]}" class="${F.av===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+    {const pc=R()?pgPend():[];if(pc.length)h+=`<div class="lbl" style="margin:6px 2px 0">Por confirmar · ${pc.length}</div>`+pc.map(x=>{const yp=x.metodo!=='efectivo',n=(x.pedidos||[]).length;return `<div class="av2" style="flex-direction:column;align-items:stretch;gap:8px;border-color:#E2A07E"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ic">${IC.check}</span><span class="tx"><b>Pidemás te pagó ${M(x.monto)} ${yp?'por Yape':'en efectivo'}</b><span>Pago por ${n} pedido${n===1?'':'s'}</span><small>${E(fecha(x.creado_en))}</small></span></div><button type="button" class="b o" style="height:44px" data-a="pn:conf:${E(x.id)}">Confirmar que lo recibí</button></div>`}).join('')}
     h+=L.length?L.map(n=>`<button type="button" class="av2" data-ad="${E(n.key)}"><span class="ic">${n.pid?IC.bell:n.cat==='motorizado'?S('<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h2.5"/><path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.12 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z"/><path d="M19 18v.01"/>'):IC.box}</span><span class="tx"><b>${E(n.tit)}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(n.msg)}</span><small>${E(fecha(n.t))} · ${n.pid?'Mensaje de Pidemás':'Toca para ver el detalle'}</small></span>${esNuevo(n)?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de los últimos 2 días.</div>';
     if(ev.some(esNuevo))h+=`<button type="button" class="b" style="height:46px" data-a="av:leer">${IC.check}Marcar todo como leído</button>`;
     {const d=F.avd&&ev.find(e=>e.key===F.avd);if(d)h+=`<div style="position:fixed;inset:0;z-index:50;background:rgba(31,26,23,.45);display:flex;align-items:flex-end" data-a="ad:cerrar"><div style="background:#FFF;width:100%;max-height:85%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-sizing:border-box"><div style="font-size:12px;font-weight:700;color:#6B5E55">${E(fecha(d.t))}</div><div style="font-size:20px;font-weight:800;margin:6px 0 10px">${E(d.tit)}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line;color:#1F1A17">${E(d.msg)}</div>${d.pid?'':`<button type="button" class="b o" style="height:52px;margin-top:16px;width:100%" data-o="${E(d.id)}">Ver pedido ${E(ref(d.id))}</button>`}<button type="button" class="b" style="height:48px;margin-top:10px;width:100%" data-a="ad:cerrar">Cerrar</button></div></div>`}
