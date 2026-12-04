@@ -78,40 +78,22 @@
               ${cargando?'<div class="ti">Cargando el Yape de Pidemás…</div>':completo(cfg)?`<img src="${E(cfg.url)}" alt="QR de Yape de Pidemás">
               <div class="nu">${E(cfg.numero)}</div><div class="ti">${E(cfg.titular||'Pidemás')}</div>
               <button type="button" class="b s" data-k="copiar">Copiar número</button>`:`<div class="er">${cfg?'Pidemás aún no completó su Yape (falta el '+(cfg.url?'número':'QR')+'). Escríbele a Pidemás.':'No se pudo cargar el Yape de Pidemás. Revisa tu internet.'}</div><button type="button" class="b s" data-k="recargar">Reintentar</button>`}</div>
-            <div class="pa"><b>1.</b> Yapea <b>${M(total)}</b> al número de arriba.<br><b>2.</b> Sube la captura del pago para que Pidemás lo confirme.</div>
-            <div class="sub"><div class="t">Captura del pago · obligatoria</div>
-              ${file?(esImg&&prev?`<img src="${E(prev)}" alt="Captura elegida">`:'')+`<div class="f">${E(file.name||'Captura lista')}</div>`:''}
-              <button type="button" class="b" data-k="elegir">${file?'Cambiar captura':'Subir captura del pago'}</button>
-              <input type="file" accept="image/*,application/pdf" data-in="pdpd-cap">
-            </div>
+            <div class="pa"><b>1.</b> Yapea <b>${M(total)}</b> al número de arriba.<br><b>2.</b> Toca «Ya yapeé» para avisar a Pidemás, que confirmará que le llegó el Yape.</div>
             ${err?`<div class="er">${E(err)}</div>`:''}
-            <div class="nt">Pidemás revisará la captura y marcará el delivery como cobrado cuando le llegue el Yape.</div>
+            <div class="nt">Pidemás confirmará que le llegó el Yape y marcará el delivery como cobrado.</div>
           </div>
-          <div class="ft"><button type="button" class="b o" data-k="enviar" ${file&&!enviando&&completo(cfg)?'':'disabled'}>${enviando?'Enviando…':'Enviar captura · '+M(total)}</button></div>
+          <div class="ft"><button type="button" class="b o" data-k="enviar" ${!enviando&&completo(cfg)?'':'disabled'}>${enviando?'Enviando…':'Ya yapeé · '+M(total)}</button></div>
         </div>`;
-        const inp=r.querySelector('input[type=file]');
-        inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];if(!f)return;
-          if(!/^(image\/|application\/pdf$)/.test(f.type||'')){err='Elige una foto (JPG o PNG) o un PDF.';pintar();return}
-          if(f.size>MAX){err='El archivo es muy pesado (máximo 10 MB). Toma una captura de pantalla en lugar de una foto grande.';pintar();return}
-          try{if(prev)URL.revokeObjectURL(prev)}catch(_){}
-          file=f;subida=null;err='';try{prev=URL.createObjectURL(f)}catch(_){prev=''}pintar()});
       }
       async function enviar(){
-        if(enviando||!file)return;
+        if(enviando)return;
         enviando=true;err='';pintar();
         try{
-          const ext=(()=>{const e=String(file.name||'').split('.').pop().toLowerCase();return /^[a-z0-9]{2,5}$/.test(e)?e:(/pdf/.test(file.type)?'pdf':'jpg')})();
-          if(!subida||subida.file!==file){
-            const path=`${negocioId}/delivery/${ids[0]}-${Date.now()}.${ext}`;
-            const up=await D().storage.from('pagos-negocios').upload(path,file,{contentType:file.type||undefined,upsert:false});
-            if(up.error)throw new Error('No se pudo subir la captura. '+(up.error.message||'Revisa tu internet.'));
-            subida={file,path};
-          }
           const ahora=new Date().toISOString();
-          const q=await D().from('pedidos').update({delivery_captura_url:subida.path,delivery_captura_en:ahora}).in('id',ids).eq('negocio_id',negocioId).select('id');
+          const q=await D().from('pedidos').update({delivery_captura_en:ahora}).in('id',ids).eq('negocio_id',negocioId).select('id');
           if(q.error)throw new Error('No se pudo guardar el pago. '+(q.error.message||''));
           if(!q.data||q.data.length!==ids.length)throw new Error('No se pudo guardar el pago en todos los pedidos. Intenta de nuevo.');
-          fin({ids,path:subida.path});
+          fin({ids,path:null});
         }catch(e){enviando=false;err=String(e&&e.message||e);pintar()}
       }
       r.addEventListener('click',async e=>{

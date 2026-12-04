@@ -45,10 +45,10 @@
       <button type="button" class="x-btn light" ${A} onclick="businessWhatsApp('${E(id)}')">1 · Coordinar pago por WhatsApp</button>
       <div class="x-tLbl">2 · ¿Cómo quedó el pago?</div>
       <div class="x-tChips x-pChips">${ops.map(([k,l])=>`<button type="button" data-p="${k}" class="${k===pg?'on':''}" onclick="pdxPago('${E(id)}','${k}')">${l}</button>`).join('')}</div>
-      <div class="x-delPay" data-del="${E(id)}" ${pg==='pagado'?'':'hidden'}><span class="k">Pago del delivery a Pidemás</span><h5>Yapea ${money(del)}</h5><p>El cliente ya te pagó todo. Yapea el delivery a Pidemás y sube la captura: sin ella no podemos asignar el motorizado.</p>
+      <div class="x-delPay" data-del="${E(id)}" ${pg==='pagado'?'':'hidden'}><span class="k">Pago del delivery a Pidemás</span><h5>Yapea ${money(del)}</h5><p>El cliente ya te pagó todo. Yapea el delivery a Pidemás y toca «Ya yapeé»: Pidemás confirmará que le llegó y asignará el motorizado.</p>
         <div class="qr">${qr}<b>${E(cfg&&cfg.numero?'Yape '+String(cfg.numero).replace(/\D/g,'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3'):'Yape de Pidemás')}</b><small>${E(cfg&&cfg.titular||'Pidemás')} · Pedido ${E(code(id))}</small></div>
-        <button type="button" class="x-btn" onclick="pdxCapturaDelivery('${E(id)}')">Subir captura del pago</button>
-        ${window.pdxTieneCaptura(id)?'<span class="ok">Captura enviada · ya puedes confirmar el pedido</span>':''}</div>
+        <button type="button" class="x-btn" onclick="pdxCapturaDelivery('${E(id)}')">Ya yapeé</button>
+        ${window.pdxTieneCaptura(id)?'<span class="ok">Avisaste que ya yapeaste · ya puedes confirmar el pedido</span>':''}</div>
       ${tiempo}${fin}`;
   };
   /* Captura del pago del delivery: se sube en la app (ya no por WhatsApp) y queda guardada en el pedido */
@@ -66,7 +66,7 @@
     const r=await window.pdPagarDelivery({negocioId:o.negocio_id||rr.id,pedidos:[{id:o.id||id,costo_delivery:o.costo_delivery}]});
     if(!r||!r.ids)return;
     window.__pdxCap[id]=true;o.delivery_captura_en=new Date().toISOString();o.delivery_captura_url=r.path;
-    const box=document.querySelector(`.x-delPay[data-del="${CSS.escape(String(id))}"]`);if(box&&!box.querySelector('.ok'))box.insertAdjacentHTML('beforeend','<span class="ok">Captura enviada · ya puedes confirmar el pedido</span>');
+    const box=document.querySelector(`.x-delPay[data-del="${CSS.escape(String(id))}"]`);if(box&&!box.querySelector('.ok'))box.insertAdjacentHTML('beforeend','<span class="ok">Avisaste que ya yapeaste · ya puedes confirmar el pedido</span>');
     try{window.PdPasos&&PdPasos.render&&PdPasos.render()}catch(_){}
   };
   /* Al elegir «yo pago el delivery» se muestra el QR de Pidemás */
@@ -77,7 +77,7 @@
     const conf=window.pdxConfirmar;
     window.pdxConfirmar=async function(id){
       if(window.__pdxP[id]==='pagado'&&!window.pdxTieneCaptura(id)){
-        (typeof show==='function'&&document.getElementById('businessOrdersMsg'))?show(document.getElementById('businessOrdersMsg'),'Primero yapea el delivery a Pidemás y sube la captura.'):pdAviso('Primero yapea el delivery a Pidemás y sube la captura.');
+        (typeof show==='function'&&document.getElementById('businessOrdersMsg'))?show(document.getElementById('businessOrdersMsg'),'Primero yapea el delivery a Pidemás y toca «Ya yapeé».'):pdAviso('Primero yapea el delivery a Pidemás y toca «Ya yapeé».');
         document.querySelector(`.x-delPay[data-del="${CSS.escape(String(id))}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});return}
       return conf.apply(this,arguments);
     };
