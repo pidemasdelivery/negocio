@@ -8,6 +8,9 @@
   const R=()=>{try{return restaurant||{}}catch(e){return {}}};
   const D=()=>{try{return db}catch(e){return window.db}};
   const st=o=>String(o?.estado||'pendiente').toLowerCase();
+  const PO=window.__pdxPO=window.__pdxPO||{},PV=window.__pdxProg=window.__pdxProg||{};
+  const fProg=iso=>{try{return new Date(iso).toLocaleString('es-PE',{timeZone:'America/Lima',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(_){return ''}};
+  const progDef=()=>{const d=new Date(Date.now()+90*60000);d.setMinutes(Math.ceil(d.getMinutes()/30)*30,0,0);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
   const T=window.__pdxT=window.__pdxT||{},P=window.__pdxP=window.__pdxP||{},CAP=window.__pdxCap=window.__pdxCap||{};
   const aceptado={};let abierto=null,error='';const DET={};
   const yape=o=>String(o.metodo_pago||'').toLowerCase()!=='efectivo';
@@ -67,7 +70,8 @@
       const dir=limpia(o.direccion_entrega);
       h+=sumBox('Resumen',li('Cliente',E(cli))+(dir?li('Entrega en',`<span style="font-weight:600">${E(dir)}</span>`):'')+(o.creado_en?li('Pedido a las',E(U.hora(o.creado_en))):'')+li('Productos',M(o.subtotal))+li('Delivery',M(o.costo_delivery)));
       h+=U.items('Qué pidió',det,true);
-      if(e===0)h+=`<div><div class="lbl">¿En cuánto estará listo?</div><div class="grid4" style="grid-template-columns:repeat(${OT.ops.length},minmax(0,1fr))" data-act="tiempo">${OT.ops.map(x=>`<button type="button" data-n="${x.n}" class="${x.n===T[id]?'on':''}">${E(x.t)}</button>`).join('')}</div></div>`;
+      if(e===0)h+=`<div><div class="lbl">¿En cuánto estará listo?</div><div class="grid4" style="grid-template-columns:repeat(${OT.ops.length},minmax(0,1fr))" data-act="tiempo">${OT.ops.map(x=>`<button type="button" data-n="${x.n}" class="${!PO[id]&&x.n===T[id]?'on':''}">${E(x.t)}</button>`).join('')}</div>
+        <div class="opts" style="margin-top:8px"><button type="button" data-act="prog" class="opt${PO[id]?' on':''}"><b>Programar entrega</b><span>${PO[id]&&PV[id]?E(fProg(PV[id])):'Elige fecha y hora · te avisamos 30 min antes a ti, a Pidemás y al cliente'}</span></button></div>${PO[id]?`<input type="datetime-local" data-act="progval" value="${E(PV[id]||'')}" min="${E(progDef().slice(0,10)+'T00:00')}" style="width:100%;box-sizing:border-box;height:52px;margin-top:8px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:600 16px inherit;background:#fff;color:#1F1A17">`:''}</div>`;
       const nota0=String(o.observaciones||'').replace(/__PIDEMAS_[A-Z0-9_]+__(\{[^]*?\})?/g,'').replace(/https?:\/\/\S+/g,'').split(/\s+[·|]\s+/).map(x=>x.trim()).filter(x=>x&&!/^(Pago Yape:|Ubicaci|DELIVERY PAGADO|PRODUCTO_MAYOR)/i.test(x));const nota=(window.pdNotas?pdNotas(nota0):nota0).join(' · ');
       if(nota)h+=U.note('<b>Nota del cliente:</b> '+E(nota));
       if(/PRODUCTO_MAYOR_18_VERIFICAR_DNI/.test(String(o.observaciones||'')))h+=U.st('Producto +18: el motorizado verificará el DNI del cliente.','mal');
@@ -132,7 +136,9 @@
     else if(e===3){m.cta=null;m.alt=null}
     if(typeof window.pdnAnulable==='function'&&window.pdnAnulable(o)){m.alt=(m.alt||[]).concat([{label:'No puedo atender este pedido',mal:true,run:()=>{if(typeof window.pdnAnular==='function')window.pdnAnular(id)}}])}
     m.acts={
-      tiempo:(box,ev)=>{const b=ev.target.closest('[data-n]');if(!b)return;T[id]=Number(b.dataset.n);PdPasos.render()},
+      tiempo:(box,ev)=>{const b=ev.target.closest('[data-n]');if(!b)return;T[id]=Number(b.dataset.n);PO[id]=false;delete PV[id];PdPasos.render()},
+      prog:()=>{PO[id]=true;if(!PV[id])PV[id]=progDef();PdPasos.render()},
+      progval:b=>{PV[id]=b.value},
       pago:(box,ev)=>{const b=ev.target.closest('[data-k]');if(!b)return;P[id]=b.dataset.k;if(typeof window.pdxPago==='function')try{window.pdxPago(id,b.dataset.k)}catch(_){}PdPasos.render()},
       wa:()=>{if(typeof window.businessWhatsApp==='function')window.businessWhatsApp(id)},
       captura:()=>{if(typeof window.pdxCapturaDelivery==='function')window.pdxCapturaDelivery(id)},
