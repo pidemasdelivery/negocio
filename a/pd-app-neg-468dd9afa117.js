@@ -509,7 +509,7 @@ textarea.ta:focus{border-color:#C4410C}
   }
   function filaProd(p){
     const sc=stk(p),st=sc!==null?Number(p[sc]??0):null,off=agotado(p),img=p.imagen_url||'';
-    return `<div class="pr${off?' off':''}"><span class="pi"${img?` style="background-image:url('${E(img)}')"`:''}>${img?'':ini(p.nombre)}</span><button type="button" class="tx" data-p="${E(p.id)}"><b>${E(p.nombre||'Producto')}</b><span>${M(p.precio)}</span><small>${off?(st===0?'Sin stock':'Agotado · no se puede pedir'):st!==null?'Stock: '+st:'Disponible'}</small></button>${sw('disp:'+p.id,!off,(off?'Activar ':'Agotar ')+(p.nombre||''),st===0)}</div>`;
+    return `<div class="pr${off?' off':''}"><span class="pi"${img?` style="background-image:url('${E(img)}')"`:''}>${img?'':ini(p.nombre)}</span><button type="button" class="tx" data-p="${E(p.id)}"><b>${E(p.nombre||'Producto')}</b>${descDe(p).description?`<em style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:13px;color:#6B5E55;overflow-wrap:anywhere">${E(descDe(p).description)}</em>`:''}<span>${M(p.precio)}</span><small>${off?(st===0?'Sin stock':'Agotado · no se puede pedir'):st!==null?'Stock: '+st:'Disponible'}</small></button>${sw('disp:'+p.id,!off,(off?'Activar ':'Agotar ')+(p.nombre||''),st===0)}</div>`;
   }
   /* --- un producto --- */
   function prodNuevo(p){
