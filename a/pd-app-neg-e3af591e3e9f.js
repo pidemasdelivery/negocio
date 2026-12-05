@@ -483,8 +483,7 @@ textarea.ta:focus{border-color:#C4410C}
     h+=`<div class="fld"><label for="pQ" style="position:absolute;width:1px;height:1px;overflow:hidden">Buscar producto</label><input id="pQ" type="search" placeholder="Buscar producto" value="${E(F.q)}" data-in="pq"></div>`;
     h+=`<div class="btns b2"><button type="button" class="b o" data-a="nuevo">${IC.plus}Producto</button><button type="button" class="b" data-a="p:categorias">${IC.tag}Categorías</button></div>`;
     {const r0=R()||{},PF0=window.pdDescPerfil?window.pdDescPerfil(r0.categoria_negocio||r0.categoria||r0.tipo_negocio):{tipo:'comida'};
-      if(PF0.tipo!=='ninguno')h+=`<button type="button" class="b" data-a="p:descartables">${IC.cup}Descartables<span style="margin-left:auto;font-size:13px;font-weight:700;color:#6B5E55">${r0.descartables_activo===true?'Activados':'Apagados'}</span></button>`}
-    h+=`<div class="chips">${(L0=>{const i=L0.findIndex(x=>x[0]===F.cat);return i>0?[L0[i],...L0.slice(0,i),...L0.slice(i+1)]:L0})([['','Todas'],['__ag','Agotados'],...cats.map(c=>[String(c.id),c.nombre])]).map(x=>`<button type="button" data-c="${E(x[0])}" class="${F.cat===x[0]?'on':''}">${E(x[1])}</button>`).join('')}</div>`;
+      if(PF0.tipo!=='ninguno')h+=`<button type="button" class="b" style="height:48px" data-a="p:descartables">${PF0.tipo==='bolsa'?'Bolsa':'Descartables'} · ${r0.descartables_activo===true?'Activados':'Apagados'}</button>`}
     h+=`<div id="pLista" style="display:flex;flex-direction:column;gap:10px">${listaProd(L,cats,q)}</div>`;
     return {head:top('Mi carta','Productos',`<button type="button" class="ib" data-a="nuevo" aria-label="Agregar producto">${IC.plus}</button>`),body:h};
   }
@@ -919,7 +918,7 @@ textarea.ta:focus{border-color:#C4410C}
   function descartables(){
     const r=R()||{},PF=window.pdDescPerfil?window.pdDescPerfil(r.categoria_negocio||r.categoria||r.tipo_negocio):{tipo:'comida',keys:DK};
     if(!F.desc){const c=dcfg();F.desc={v:Object.fromEntries(DK.map(k=>[k,dtxt(c[k])])),ex:(Array.isArray(c.extras)?c.extras:[]).map(x=>({id:String(x.id),n:x.n||'',p:dtxt(x.p)})),msg:''}}const f=F.desc,on=r.descartables_activo===true;
-    let h=`<div class="cd"><div class="swr"><span class="tx"><b>Descartables en los pedidos</b><span>${PF.tipo==='comida'?'El taper y el vaso los eliges en cada producto (se suman a su precio). La bolsa va en cada pedido y el cliente puede sumar cubiertos.':'La bolsa se agrega a cada pedido.'}</span></span>${sw('d:on',on,'Activar descartables')}</div></div>`;
+    let h=`<div class="cd"><div class="swr"><span class="tx"><b>${PF.tipo==='bolsa'?'Cobrar bolsa':'Cobrar descartables'}</b><span>Se suma su precio a los pedidos.</span></span>${sw('d:on',on,'Cobrar descartables')}</div></div>`;
     if(on){
       /* Una sola lista: cada descartable en una fila (nombre · precio), los propios se pueden quitar */
       const nomF=(t,sub)=>`<span style="flex:1.6 1 0;min-width:0;height:54px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0 14px;border-radius:14px;background:#F6EFE9;color:#1F1A17;font-size:15px;font-weight:700;line-height:1.2">${E(t)}${sub?`<small style="font-size:12px;font-weight:600;color:#6B5E55">${E(sub)}</small>`:''}</span>`;
@@ -930,7 +929,7 @@ textarea.ta:focus{border-color:#C4410C}
         .concat(f.ex.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center"><div class="fld" style="flex:1.6 1 0;min-width:0;margin:0"><input id="dx_n${i}" type="text" maxlength="30" placeholder="Ej. Caja" autocomplete="off" aria-label="Nombre del descartable" value="${E(x.n)}" data-in="dx:n:${i}"></div>${pre('dx_p'+i,'dx:p:'+i,x.p,x.n)}<button type="button" class="ib" style="flex:0 0 46px;width:46px;height:54px;color:#B42318" data-a="dx:del:${i}" aria-label="Quitar ${E(x.n||'descartable')}">${IC.trash}</button></div>`));
       h+=`<div class="cd"><div class="lbl">Descartables y precios</div><div style="display:flex;gap:8px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6B5E55"><span style="flex:1.6 1 0;padding-left:4px">Descartable</span><span style="flex:1 1 0;padding-left:4px">Precio (S/)</span><span style="flex:0 0 46px"></span></div>${filas.join('')}<button type="button" class="b" data-a="dx:add">${IC.plus}Agregar más descartables</button><span style="font-size:13px;color:#6B5E55;line-height:1.45">Deja el precio vacío si no lo ofreces, o pon 0 si lo das gratis. Los que agregues (caja, sobre, bandeja…) los eliges en cada producto.</span></div>`;
       if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`}
-    return {head:top('Mi carta','Descartables',null,true),body:h,foot:on?`<button type="button" class="b o" style="height:54px;font-size:16px" data-a="d:guardar">Guardar precios</button>`:''};
+    return {head:top('Mi carta',PF.tipo==='bolsa'?'Bolsa':'Descartables',null,true),body:h,foot:on?`<button type="button" class="b o" style="height:54px;font-size:16px" data-a="d:guardar">Guardar precios</button>`:''};
   }
   async function descGuardar(){
     const r=R(),f=F.desc;f.msg='';const PF=window.pdDescPerfil?window.pdDescPerfil(r.categoria_negocio||r.categoria||r.tipo_negocio):null;const cfg={};
