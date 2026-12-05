@@ -491,14 +491,19 @@ textarea.ta:focus{border-color:#C4410C}
   function listaProd(L,cats,q){
     const ids=new Set(cats.map(c=>String(c.id)));
     const grupos=[...cats.map(c=>({id:String(c.id),n:c.nombre,oc:c.activo===false,it:L.filter(p=>String(p.categoria_id||'')===String(c.id))})),{id:'__none',n:'Sin categoría',it:L.filter(p=>!p.categoria_id||!ids.has(String(p.categoria_id)))}];
-    let h='',n=0;
+    F.open=F.open||{};let h='',n=0;
     grupos.forEach(g=>{
       if(F.cat&&F.cat!=='__ag'&&F.cat!==g.id)return;
-      let it=g.it.filter(p=>(!q||String(p.nombre||'').toLowerCase().includes(q))&&(F.cat!=='__ag'||agotado(p))).sort(byOrd);
+      const all=g.it.filter(p=>F.cat!=='__ag'||agotado(p)).sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es',{sensitivity:'base'}));
+      const it=q?all.filter(p=>String(p.nombre||'').toLowerCase().includes(q)):all;
       if(!it.length&&(q||F.cat==='__ag'||g.id==='__none'))return;
       n+=it.length;
-      h+=`<div class="cat"><div class="lbl">${E(g.n)}</div>${g.oc?'<span class="pl r">Oculta</span>':''}<small>${it.length} producto${it.length===1?'':'s'}</small></div>`;
-      h+=it.length?it.map(filaProd).join(''):'<div class="vac" style="padding:16px">Sin productos en esta categoría.</div>';
+      const ab=!!q||(F.cat&&F.cat!=='__ag')||!!F.open[g.id];
+      const sin=g.it.filter(p=>agotado(p)).length;
+      const sub=[g.it.length+' producto'+(g.it.length===1?'':'s'),sin?sin+' agotado'+(sin===1?'':'s'):'',g.oc?'Oculta en la tienda':''].filter(Boolean).join(' · ');
+      h+=`<div class="cd" style="${g.oc?'opacity:.75':''}"><button type="button" data-a="co:${E(g.id)}" style="display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;cursor:pointer;color:inherit;width:100%"><span style="flex:1 1 0%"><b style="display:block;font-size:16px">${E(g.n)}</b><span style="font-size:13px;color:#6B5E55">${E(sub)}</span></span><span style="display:flex;width:22px;height:22px;transform:rotate(${ab?-90:90}deg)">${IC.chev||'▾'}</span></button>`;
+      if(ab)h+=(it.length?it.map(filaProd).join(''):'<div class="vac" style="padding:16px">Sin productos en esta categoría.</div>')+(g.id!=='__none'?`<button type="button" class="b" style="height:44px;margin-top:8px;width:100%" data-a="pnew:${E(g.id)}">Producto en ${E(g.n)}</button>`:'');
+      h+='</div>';
     });
     return h||`<div class="vac">${q?'No hay productos con ese nombre.':F.cat==='__ag'?'No tienes productos agotados.':'Todavía no tienes productos. Agrega el primero.'}</div>`;
   }
@@ -515,7 +520,7 @@ textarea.ta:focus{border-color:#C4410C}
   function producto(){
     const f=F.prod;if(!f)return {head:top('Productos','Producto',null,true),body:''};
     const cats=[...CT()].sort(byOrd);const foto=f.prev||(!f.quitar&&f.img)||'';
-    let h=`<div class="foto"><span class="pi"${foto?` style="background-image:url('${E(foto)}')"`:''}>${foto?'':IC.camera}</span><div class="bs"><label class="b soft" style="height:46px;cursor:pointer">${IC.camera}${foto?'Cambiar foto':'Subir foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-in="pfoto" style="display:none"></label>${foto?`<button type="button" class="b rojo" style="height:40px" data-a="pf:quitarfoto">Quitar foto</button>`:'<span style="font-size:13px;color:#6B5E55">Mejor cuadrada y con buena luz.</span>'}</div></div>`;
+    let h=`<div class="foto"><span class="pi"${foto?` style="background-image:url('${E(foto)}')"`:''}>${foto?'':IC.camera}</span><div class="bs"><label class="b soft" style="height:46px;cursor:pointer">${IC.camera}${foto?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" data-in="pfoto" style="display:none"></label>${foto?`<button type="button" class="b rojo" style="height:40px" data-a="pf:quitarfoto">Quitar foto</button>`:'<span style="font-size:13px;color:#6B5E55">Mejor cuadrada y con buena luz.</span>'}</div></div>`;
     h+=`<div class="cd">${fld('prN','Nombre del producto','pr:nombre',f.nombre,{max:120,ph:'Ej. Pollo a la brasa ¼'})}
       <div class="g2">${fld('prP','Precio (S/)','pr:precio',f.precio,{im:'decimal',ph:'0.00',max:10})}<div class="fld"><label for="prC">Categoría</label><select id="prC" data-in="pr:cat"><option value="">Sin categoría</option>${cats.map(c=>`<option value="${E(c.id)}"${String(c.id)===f.cat?' selected':''}>${E(c.nombre)}</option>`).join('')}</select></div></div>
       <div class="fld"><label for="prD">Descripción</label><textarea id="prD" class="ta" data-in="pr:desc" maxlength="600" placeholder="Qué trae, tamaño, acompañamientos…">${E(f.desc)}</textarea></div></div>`;
@@ -555,7 +560,7 @@ textarea.ta:focus{border-color:#C4410C}
       let id=f.id;
       if(id){const q=await D().from('productos_negocio').update(payload).eq('id',id).eq('negocio_id',r.id);if(q.error)throw q.error}
       else{const orden=PR().filter(x=>String(x.categoria_id||'')===String(f.cat||'')).length+1;const q=await D().from('productos_negocio').insert({negocio_id:r.id,orden,...payload}).select('*').single();if(q.error)throw q.error;id=String(q.data.id)}
-      if(f.file){const url=await uploadProductImage(id,f.file);const u=await D().from('productos_negocio').update({imagen_url:url}).eq('id',id).eq('negocio_id',r.id);if(u.error)throw u.error;
+      if(f.file){const url=await subirFotoProd(id,f.file);const u=await D().from('productos_negocio').update({imagen_url:url}).eq('id',id).eq('negocio_id',r.id);if(u.error)throw u.error;
         if(f.img&&f.img!==url&&typeof removeProductImageUrl==='function')try{await removeProductImageUrl(f.img)}catch(_){}}
       else if(f.quitar&&f.img&&typeof removeProductImageUrl==='function')try{await removeProductImageUrl(f.img)}catch(_){}
       try{await loadProducts()}catch(_){}
@@ -711,6 +716,12 @@ textarea.ta:focus{border-color:#C4410C}
       let b=await new Promise(r=>cv.toBlob(r,'image/webp',0.86));if(!b||b.type!=='image/webp')b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.86));if(b)return b}
     if(/^image\/(jpeg|png|webp|gif|avif)$/.test(fl.type)&&fl.size<=10*1024*1024)return fl;
     throw new Error('No se pudo leer esa imagen. Prueba con otra foto.')}
+  async function subirFotoProd(id,fl){
+    const b=await portadaPrep(fl),ext=b.type==='image/png'?'png':b.type==='image/gif'?'gif':b.type==='image/webp'?'webp':b.type==='image/avif'?'avif':'jpg';
+    const r=R(),path='productos/'+r.id+'/'+id+'-'+Date.now()+'.'+ext,bk=D().storage.from('restaurantes');
+    const u=await bk.upload(path,b,{upsert:false,contentType:b.type||'image/jpeg',cacheControl:'31536000'});
+    if(u.error)throw new Error('No se pudo subir la foto: '+(u.error.message||u.error));
+    return bk.getPublicUrl(path).data.publicUrl}
   async function portadaSubir(fl){
     const r=R();if(!r||F.portadaBusy)return;F.portadaBusy=true;key='';pintar();
     try{const b=await portadaPrep(fl),ext=b.type==='image/png'?'png':b.type==='image/gif'?'gif':b.type==='image/webp'?'webp':b.type==='image/avif'?'avif':'jpg';
@@ -1070,6 +1081,8 @@ textarea.ta:focus{border-color:#C4410C}
     const a=e.target.closest('[data-a]');if(!a)return;const A=a.dataset.a;
     if(A==='p:pausa'&&window.pdVentana){await pausaAlerta();return}
     if(A==='dp:pagar'){try{await dpPagar()}catch(err){aviso(String(err&&err.message||err))}return}
+    if(A.startsWith('pnew:')){const c=A.slice(5),o=F.cat;F.cat=c;F.prod=prodNuevo(null);F.cat=o;ir(tab,'producto');return}
+    if(A.startsWith('co:')){F.open=F.open||{};const c=A.slice(3);F.open[c]=!F.open[c];key='';pintar();return}
     if(A.startsWith('pn:')){if(a.disabled)return;a.disabled=true;try{await pnAccion(A)}finally{a.disabled=false}return}
     if(A.startsWith('p:')){ir(tab,A.slice(2));return}
     const ocupado=async fn=>{if(a.disabled)return;a.disabled=true;const tx=a.innerHTML;a.innerHTML='Un momento…';try{await fn()}catch(err){aviso(String(err&&err.message||err))}finally{a.disabled=false;a.innerHTML=tx;key='';pintar()}};
