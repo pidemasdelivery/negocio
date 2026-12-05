@@ -334,9 +334,59 @@ window.pdDescPerfil=function(cat){
 
 <style id="pd-hoja-producto">@layer pdpag{html:root body:not(#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ) #pdxSheet.pdxEdit :is(#pdxEUp,#pdxEDown,#pdxEFull){display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:48px!important;min-height:48px!important;margin:0!important;padding:0 12px!important;border-radius:14px!important;border:1.5px solid #C4410C!important;background:#fff!important;color:#C4410C!important;-webkit-text-fill-color:#C4410C!important;font:800 15px/1.2 var(--font,Inter,sans-serif)!important;box-shadow:none!important}html:root body:not(#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ#pdZ) #pdxSheet.pdxEdit #pdxEMsg:empty{display:none!important}}</style>
 
-<style id="pd-select-hoja-css">#pdSelHoja[hidden]{display:none!important}@keyframes pdSelFade{from{opacity:0}}@keyframes pdSelUp{from{transform:translateY(40px);opacity:0}}</style>
+<style id="pd-select-hoja-css">
+#pdSelHoja{position:fixed!important;inset:0!important;z-index:2147483647!important;margin:0!important;border:0!important;padding:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;color:inherit;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(31,26,23,.45);font-family:Inter,system-ui,-apple-system,sans-serif;animation:pdSelFade .18s ease-out}#pdSelHoja[hidden]{display:none!important}#pdSelHoja .pdSelCard{background:#FFF9F5;border-radius:24px 24px 0 0;max-height:82vh;display:flex;flex-direction:column;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(31,26,23,.18);animation:pdSelUp .26s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}#pdSelHoja .pdSelGrab{width:42px;height:5px;border-radius:9px;background:#E9DCD2;margin:0 auto 12px;flex:0 0 auto}#pdSelHoja .pdSelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex:0 0 auto}#pdSelHoja .pdSelHead b{font:800 20px/1.25 Inter,system-ui,sans-serif;color:#C4410C;margin:0}#pdSelHoja .pdSelX{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1px solid #F1E4DA;background:#fff;color:#1F1A17;font:600 20px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin:0}#pdSelHoja .pdSelQ{flex:0 0 auto;width:100%;box-sizing:border-box;height:48px;border:1px solid #F1E4DA;border-radius:14px;background:#fff;padding:0 14px;font:500 16px Inter,system-ui,sans-serif;color:#1F1A17;margin:0 0 10px;outline:none}#pdSelHoja .pdSelQ:focus{border-color:#C4410C;box-shadow:0 0 0 4px rgba(196,65,12,.12)}#pdSelHoja .pdSelList{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#pdSelHoja .pdSelGrp{font:800 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#7A6A60;margin:8px 4px 2px}#pdSelHoja .pdSelOpt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 16px;border-radius:16px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 16px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;margin:0;box-sizing:border-box}#pdSelHoja .pdSelOpt:active{transform:scale(.99)}#pdSelHoja .pdSelOpt:focus{outline:none}#pdSelHoja .pdSelOpt:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(196,65,12,.25)}#pdSelHoja .pdSelCard:focus{outline:none}#pdSelHoja .pdSelOpt[aria-selected="true"]{border-color:#C4410C;background:#FFF4EC;color:#C4410C}#pdSelHoja .pdSelOpt:disabled{opacity:.45;cursor:default}#pdSelHoja .pdSelOpt i{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid #E2D3C8;display:flex;align-items:center;justify-content:center;box-sizing:border-box}#pdSelHoja .pdSelOpt[aria-selected="true"] i{border-color:#C4410C;background:#C4410C}#pdSelHoja .pdSelOpt[aria-selected="true"] i::after{content:"";width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:translateY(-1px) rotate(-45deg)}#pdSelHoja .pdSelNada{padding:18px;text-align:center;color:#7A6A60;font:500 14px Inter,system-ui,sans-serif}@keyframes pdSelFade{from{opacity:0}}@keyframes pdSelUp{from{transform:translateY(40px);opacity:0}}@media (prefers-reduced-motion:reduce){#pdSelHoja,#pdSelHoja .pdSelCard{animation:none}}
+</style>
 <script id="pd-select-hoja-js" src="a/pd-select-hoja-js-547207ea21.js"></script>
-<link rel="stylesheet" id="pd-fecha-hoja-css" href="a/pd-fecha-hoja-css-1ffe82788b.css">
+<style id="pd-fecha-hoja-css">
+#pdFhHoja{position:fixed!important;inset:0!important;z-index:2147483647!important;margin:0!important;border:0!important;padding:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;color:#1F1A17;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(31,26,23,.45);font-family:Inter,system-ui,-apple-system,sans-serif;animation:pdFhFade .18s ease-out}
+#pdFhHoja[hidden]{display:none!important}
+#pdFhHoja .pdFhCard{background:#FFF9F5;border-radius:24px 24px 0 0;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(31,26,23,.18);animation:pdFhUp .26s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;overscroll-behavior:contain}
+#pdFhHoja .pdFhCard:focus{outline:none}
+#pdFhHoja .pdFhGrab{width:42px;height:5px;border-radius:9px;background:#E9DCD2;margin:0 auto 12px;flex:0 0 auto}
+#pdFhHoja .pdFhHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+#pdFhHoja .pdFhHead b{font:800 20px/1.25 Inter,system-ui,sans-serif;color:#C4410C}
+#pdFhHoja button{font-family:Inter,system-ui,sans-serif;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pdFhHoja .pdFhX{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1px solid #F1E4DA;background:#fff;color:#1F1A17;font:600 20px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:0}
+#pdFhHoja .pdFhNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+#pdFhHoja .pdFhNav b{font:800 17px/1.2 Inter,system-ui,sans-serif;color:#1F1A17}
+#pdFhHoja .pdFhNav button{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;color:#C4410C;font:700 24px/1 Inter,system-ui,sans-serif;padding:0;display:flex;align-items:center;justify-content:center}
+#pdFhHoja .pdFhNav button:disabled{opacity:.35;cursor:default}
+#pdFhHoja .pdFhSem,#pdFhHoja .pdFhDias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#pdFhHoja .pdFhSem span{text-align:center;font:800 12px/1 Inter,system-ui,sans-serif;color:#9A8578;padding:6px 0}
+#pdFhHoja .pdFhD{aspect-ratio:1/1;min-height:40px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:#1F1A17;font:700 15px/1 Inter,system-ui,sans-serif;padding:0}
+#pdFhHoja .pdFhD.hoy{border-color:#F1C9B2;color:#C4410C}
+#pdFhHoja .pdFhD.on{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhD:disabled{color:#CDBFB5;cursor:default}
+#pdFhHoja .pdFhMeses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pdFhHoja .pdFhM{min-height:52px;border-radius:16px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 15px/1.2 Inter,system-ui,sans-serif;padding:0 6px}
+#pdFhHoja .pdFhM.hoy{border-color:#F1C9B2}
+#pdFhHoja .pdFhM.on{background:#FFF4EC;border-color:#C4410C;color:#C4410C}
+#pdFhHoja .pdFhM:disabled{opacity:.4;cursor:default}
+#pdFhHoja .pdFhLbl{font:800 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#7A6A60;margin:14px 2px 8px}
+#pdFhHoja .pdFhSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F3ECE6;border-radius:14px;padding:4px;margin-bottom:8px}
+#pdFhHoja .pdFhSeg button{height:40px;border:0;border-radius:11px;background:transparent;color:#6B5E55;font:700 15px/1 Inter,system-ui,sans-serif}
+#pdFhHoja .pdFhSeg button.on{background:#fff;color:#1F1A17;box-shadow:0 1px 3px rgba(31,26,23,.12)}
+#pdFhHoja .pdFhHoras,#pdFhHoja .pdFhMins{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pdFhHoja .pdFhH{height:44px;border-radius:12px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 15px/1 Inter,system-ui,sans-serif;padding:0}
+#pdFhHoja .pdFhH.on{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhRes{margin:14px 2px 0;font:800 16px/1.3 Inter,system-ui,sans-serif;color:#C4410C;text-align:center}
+#pdFhHoja .pdFhBtns{display:flex;gap:8px;margin-top:12px}
+#pdFhHoja .pdFhB{flex:1;height:50px;border-radius:16px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 16px/1 Inter,system-ui,sans-serif;padding:0 12px}
+#pdFhHoja .pdFhB.o{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhB:disabled{opacity:.45;cursor:default}
+#pdFhHoja button:focus{outline:none}#pdFhHoja button:focus-visible{box-shadow:0 0 0 3px rgba(196,65,12,.25)}
+@keyframes pdFhFade{from{opacity:0}}@keyframes pdFhUp{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#pdFhHoja,#pdFhHoja .pdFhCard{animation:none}}
+</style>
+<style id="pd-hojas-blindaje">
+/* Las hojas de lista y de fecha/hora no deben tomar el estilo general de ventanas ([role=dialog]) del panel */
+html body #pdSelHoja:not(#pdZ#pdZ#pdZ#pdZ),html body #pdFhHoja:not(#pdZ#pdZ#pdZ#pdZ){position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;max-height:none!important;color:#1F1A17!important}
+html body #pdSelHoja:not(#pdZ#pdZ#pdZ#pdZ)[hidden],html body #pdFhHoja:not(#pdZ#pdZ#pdZ#pdZ)[hidden]{display:none!important}
+html body #pdSelHoja:not(#pdZ#pdZ#pdZ#pdZ)>.pdSelCard,html body #pdFhHoja:not(#pdZ#pdZ#pdZ#pdZ)>.pdFhCard{box-sizing:border-box!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:24px 24px 0 0!important;background:#FFF9F5!important;color:#1F1A17!important;box-shadow:0 -10px 30px rgba(31,26,23,.18)!important}
+html body #pdSelHoja:not(#pdZ#pdZ#pdZ#pdZ)>.pdSelCard{max-height:82vh!important;overflow:hidden!important}
+html body #pdFhHoja:not(#pdZ#pdZ#pdZ#pdZ)>.pdFhCard{max-height:90vh!important;overflow-x:hidden!important;overflow-y:auto!important}
+</style>
 <script id="pd-fecha-hoja-js" src="a/pd-fecha-hoja-js-98cfc062c0.js"></script>
 <script id="pd-modal-unico-js" src="a/pd-modal-unico-js-3dae8be21f.js"></script>
 <script id="pd-ui-unico-js" src="a/pd-ui-unico-js-01612e89c3.js"></script>
