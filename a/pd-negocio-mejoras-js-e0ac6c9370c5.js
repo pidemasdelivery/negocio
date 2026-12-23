@@ -66,7 +66,7 @@
       +'<button type="button" data-n="agotados" class="pdnT">'+svg(IC.ago)+'<span><b>Agotados</b><small>'+(ag?ag+' producto'+(ag===1?'':'s')+' agotado'+(ag===1?'':'s'):'Apaga un producto rápido')+'</small></span></button>'
       +'<button type="button" data-n="pagos" class="pdnT">'+svg(IC.pago)+'<span><b>Mis pagos</b><small>Lo que te paga Pidemás</small></span></button>'
       +'<button type="button" data-n="reportes" class="pdnT">'+svg(IC.rep)+'<span><b>Reportes</b><small>Ventas y tiempos</small></span></button>'
-      +'<button type="button" data-n="calificaciones" class="pdnT">'+svg(IC.cal)+'<span><b>Calificaciones</b><small>'+(calProm?'★ '+calProm.toFixed(1)+' de 5 · '+calN+' '+(calN===1?'opinión':'opiniones'):'Lo que opinan tus clientes')+'</small></span></button>'
+      
       +'<button type="button" data-n="yape" class="pdnT'+(yapeListo()?'':' falta')+'">'+svg(IC.qr)+'<span><b>Mi Yape (QR)</b><small>'+(yapeListo()?'Listo para cobrar':'Súbelo para cobrar')+'</small></span></button>';
     if(c.__h!==h){c.__h=h;c.innerHTML=h}
   }

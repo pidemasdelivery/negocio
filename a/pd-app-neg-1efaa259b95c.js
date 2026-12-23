@@ -490,7 +490,7 @@ textarea.ta:focus{border-color:#C4410C}
   function pedidos(){
     const nv=nuevos(),cu=curso(),ho=entHoy(),an=anuHoy();const lista={nuevos:nv,curso:cu,hoy:ho,anulados:an}[seg]||nv;
     let h=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['nuevos','Nuevos',nv.length],['curso','En curso',cu.length],['hoy','Entregados',entTodos().length]].map(x=>`<button type="button" data-s="${x[0]}" class="${seg===x[0]?'on':''}">${x[1]} · ${x[2]}</button>`).join('')}</div>`;
-    {const cal=C.cal&&C.cal.data;if(!C.cal)cargar('cal',leerCal);const pr=cal&&cal.length?(cal.reduce((s,x)=>s+Number(x.estrellas_negocio),0)/cal.length).toFixed(1):'';h+=`<div class="btns b2"><button type="button" class="b" style="height:46px" data-a="p:reportes">${IC.chart}Reportes</button><button type="button" class="b" style="height:46px" data-a="p:calificaciones">${IC.star}${pr?'Calificación '+pr:'Calificaciones'}</button></div>`}
+    {const cal=C.cal&&C.cal.data;if(!C.cal)cargar('cal',leerCal);const pr=cal&&cal.length?(cal.reduce((s,x)=>s+Number(x.estrellas_negocio),0)/cal.length).toFixed(1):'';h+=`<div class="btns"><button type="button" class="b" style="height:46px" data-a="p:reportes">${IC.chart}Reportes</button></div>`}
     const ET=seg==='hoy'?entTodos():null;
     h+=ET?(ET.length?entLista(ET):`<div class="vac">Todavía no tienes pedidos entregados.</div>`):lista.length?lista.map(o=>tarjeta(o,seg==='nuevos')).join(''):`<div class="vac">${seg==='nuevos'?'No tienes pedidos nuevos.':seg==='curso'?'No tienes pedidos en curso.':seg==='anulados'?'No hay pedidos anulados hoy.':'Aún no entregas pedidos hoy.'}</div>`;
     if(seg==='nuevos'&&nv.length)h+=U.note('Ábrelo para aceptarlo y coordinar el pago.');
