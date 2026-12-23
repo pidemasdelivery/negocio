@@ -490,7 +490,7 @@ textarea.ta:focus{border-color:#C4410C}
   function pedidos(){
     const nv=nuevos(),cu=curso(),ho=entHoy(),an=anuHoy();const lista={nuevos:nv,curso:cu,hoy:ho,anulados:an}[seg]||nv;
     let h=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['nuevos','Nuevos',nv.length],['curso','En curso',cu.length],['hoy','Entregados',entTodos().length]].map(x=>`<button type="button" data-s="${x[0]}" class="${seg===x[0]?'on':''}">${x[1]} · ${x[2]}</button>`).join('')}</div>`;
-    {const cal=C.cal&&C.cal.data;if(!C.cal)cargar('cal',leerCal);const pr=cal&&cal.length?(cal.reduce((s,x)=>s+Number(x.estrellas_negocio),0)/cal.length).toFixed(1):'';h+=`<div class="btns"><button type="button" class="b" style="height:46px" data-a="p:reportes">${IC.chart}Reportes</button></div>`}
+    {h+=`<div class="btns"><button type="button" class="b" style="height:46px" data-a="p:reportes">${IC.chart}Reportes</button></div>`}
     const ET=seg==='hoy'?entTodos():null;
     h+=ET?(ET.length?entLista(ET):`<div class="vac">Todavía no tienes pedidos entregados.</div>`):lista.length?lista.map(o=>tarjeta(o,seg==='nuevos')).join(''):`<div class="vac">${seg==='nuevos'?'No tienes pedidos nuevos.':seg==='curso'?'No tienes pedidos en curso.':seg==='anulados'?'No hay pedidos anulados hoy.':'Aún no entregas pedidos hoy.'}</div>`;
     if(seg==='nuevos'&&nv.length)h+=U.note('Ábrelo para aceptarlo y coordinar el pago.');
@@ -933,8 +933,7 @@ textarea.ta:focus{border-color:#C4410C}
     return {head,body:h};
   }
 
-  /* =============== CALIFICACIONES =============== */
-  async function leerCal(){const q=await D().from('calificaciones').select('pedido_id,estrellas_negocio,comentario,creado_en').eq('negocio_id',R().id).order('creado_en',{ascending:false}).limit(300);if(q.error)throw q.error;return (q.data||[]).filter(c=>Number(c.estrellas_negocio)>0)}
+  
   /* Cotizaciones de tus clientes (lo que marcan en tu enlace «Tarifa de delivery»): datos y fila pequeña en Inicio */
   const czDatos=()=>{const cz=cargar('cotz',async()=>{const r=await D().rpc('neg_cotizaciones',{p_limite:40});if(r.error)throw r.error;return Array.isArray(r.data)?r.data:[]});
     const imp=x=>x.pedido||String(x.estado||'')==='aceptada'||String(x.estado||'')==='rechazada';const L=[];(cz.data||[]).forEach(x=>{if(imp(x)){L.push(x);return}const p=L.find(y=>!imp(y)&&y.dispositivo&&y.dispositivo===x.dispositivo&&Math.abs(new Date(y.creado_en)-new Date(x.creado_en))<15*60000);if(!p)L.push(x)});return {c:cz,L}};
@@ -969,17 +968,7 @@ textarea.ta:focus{border-color:#C4410C}
     h+=`<div style="font-size:13px;color:#6B5E55;line-height:1.45;text-align:center;padding:0 8px">Cuando tu cliente acepta la tarifa y envía sus datos, el pedido llega solo a Pidemás con los datos de tu negocio. «Pedir» abre WhatsApp de Pidemás con la ubicación del cliente.</div>`;
     return {head,body:h};
   }
-  function calificaciones(){
-    const head=top('Clientes','Calificaciones',null,true);const c=cargar('cal',leerCal);
-    if(!c.data)return {head,body:c.err?`<div class="err">${E(c.err)}</div>`:'<div class="load">Cargando…</div>'};
-    const L=c.data;if(!L.length)return {head,body:'<div class="vac">Todavía no tienes calificaciones. Cuando tus clientes califiquen sus pedidos, las verás aquí.</div>'};
-    const p=L.reduce((s,x)=>s+Number(x.estrellas_negocio),0)/L.length,st=v=>'★'.repeat(Math.round(v))+'☆'.repeat(5-Math.round(v));
-    let h=`<div class="amt"><div class="k">Tu promedio</div><div class="n">${p.toFixed(1)}</div><div class="pill"><span class="stars">${st(p)}</span>&nbsp;${L.length} opinión${L.length===1?'':'es'}</div></div>`;
-    h+=`<div class="cd">${[5,4,3,2,1].map(n=>{const k=L.filter(x=>Math.round(x.estrellas_negocio)===n).length;return `<div style="display:flex;align-items:center;gap:10px"><b style="width:28px">${n}★</b><div class="bar" style="flex:1"><s style="width:${Math.round(k*100/L.length)}%"></s></div><b style="width:24px;text-align:right">${k}</b></div>`}).join('')}</div>`;
-    const com=L.filter(x=>x.comentario).slice(0,25);
-    h+=`<div class="cd"><div class="lbl">Comentarios</div>${com.length?com.map(x=>`<div class="mv"><span class="tx"><span class="stars">${st(x.estrellas_negocio)}</span><b style="font-weight:500">${E(x.comentario)}</b><span>${E(fecha(x.creado_en))}</span></span></div>`).join(''):'<div style="color:#6B5E55;font-size:15px">Sin comentarios todavía.</div>'}</div>`;
-    return {head,body:h};
-  }
+  
 
   /* =============== MI YAPE =============== */
   function yape(){
@@ -1074,7 +1063,7 @@ textarea.ta:focus{border-color:#C4410C}
   }
 
   /* =============== MENÚ Y PINTADO =============== */
-  const PADRE={avisos:'inicio',pausa:'inicio',pagos:'perfil',reportes:'pedidos',calificaciones:'pedidos',cotizaciones:'inicio',horario:null,yape:'perfil',producto:'productos',categorias:'productos',descartables:'perfil',clave:'perfil'};
+  const PADRE={avisos:'inicio',pausa:'inicio',pagos:'perfil',reportes:'pedidos',cotizaciones:'inicio',horario:null,yape:'perfil',producto:'productos',categorias:'productos',descartables:'perfil',clave:'perfil'};
   let origen='inicio';
   function nav(){
     const n=nuevos().length;const act=tab;/* se marca la pestaña desde donde se abrió */
@@ -1105,7 +1094,7 @@ textarea.ta:focus{border-color:#C4410C}
     cand.forEach(el=>{if(!escondidos.includes(el)){el.style.setProperty('visibility','hidden','important');escondidos.push(el)}});
   }
   function vista(){
-    if(sub)return ({avisos,pausa,pagos,reportes,calificaciones,cotizaciones,horario,yape,producto,categorias,descartables,clave})[sub]();
+    if(sub)return ({avisos,pausa,pagos,reportes,cotizaciones,horario,yape,producto,categorias,descartables,clave})[sub]();
     return ({inicio,pedidos,productos,perfil})[tab]();
   }
   function pintar(){
@@ -1136,7 +1125,7 @@ textarea.ta:focus{border-color:#C4410C}
   function ir(t,s){
     const antes=sub||tab;if(s&&t&&t!==tab&&!sub)regreso=tab;else if(!s)regreso=null;if(!s)origen=t||tab;tab=t||tab;sub=s||null;key='';
     if(sub&&!history.state?.pdApp)try{history.pushState({pdApp:1},'')}catch(_){}
-    if(antes!==(sub||tab)){scrollMem[sub||tab]=0;const ck={pagos:'pagos',calificaciones:'cal',reportes:'rep'+F.rep}[sub];if(ck&&C[ck])C[ck].t=0}
+    if(antes!==(sub||tab)){scrollMem[sub||tab]=0;const ck={pagos:'pagos',reportes:'rep'+F.rep}[sub];if(ck&&C[ck])C[ck].t=0}
     if(tab==='perfil'&&!sub)F.perfil=null;
     if(sub==='horario')F.hor=null;if(sub==='yape')F.yape=null;if(sub==='descartables')F.desc=null;if(sub==='clave')F.clave={a:'',n:'',r:'',msg:'',ver:false};
     if(sub!=='producto'&&ext)ext.innerHTML='';

@@ -1,4 +1,4 @@
-/* Mis pagos · Calificaciones · Aviso por demora en aceptar · Anular con motivo · Pausar pedidos
+/* Mis pagos · Aviso por demora en aceptar · Anular con motivo · Pausar pedidos
    · Agotados rápido · Reportes · Programados · Tiempo real de preparación */
 (function(){
   if(window.__pdNegMej)return;window.__pdNegMej=1;
@@ -56,7 +56,7 @@
   function tools(){
     const home=$('pdHomeCard');if(!home||!home.parentNode)return;
     let c=$('pdnTools');
-    if(!c){c=document.createElement('section');c.id='pdnTools';c.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;({pausa,agotados,pagos,reportes,calificaciones,yape})[b.dataset.n]()})}
+    if(!c){c=document.createElement('section');c.id='pdnTools';c.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;({pausa,agotados,pagos,reportes,yape})[b.dataset.n]()})}
     if(c.previousElementSibling!==home)home.after(c);
     const pz=pausaHasta();
     const ag=PR().filter(p=>p.disponible===false).length;
@@ -70,7 +70,7 @@
       +'<button type="button" data-n="yape" class="pdnT'+(yapeListo()?'':' falta')+'">'+svg(IC.qr)+'<span><b>Mi Yape (QR)</b><small>'+(yapeListo()?'Listo para cobrar':'Súbelo para cobrar')+'</small></span></button>';
     if(c.__h!==h){c.__h=h;c.innerHTML=h}
   }
-  let calProm=0,calN=0;
+  
 
   /* ---------- Mi Yape (QR del negocio) ---------- */
   function yapeListo(){const r=R();return !!(r&&r.yape_qr_url)}
@@ -123,8 +123,7 @@
       tools();cerrar();ok('Quitaste tu QR de Yape');};
   }
   window.pdNegYape=yape;
-  async function leerCal(){const r=R();if(!r||!D())return [];const q=await D().from('calificaciones').select('pedido_id,estrellas_negocio,comentario,creado_en').eq('negocio_id',r.id).order('creado_en',{ascending:false}).limit(300);
-    const L=(q.data||[]).filter(c=>Number(c.estrellas_negocio)>0);calN=L.length;calProm=L.length?L.reduce((s,c)=>s+Number(c.estrellas_negocio),0)/L.length:0;return L}
+  
 
   /* ---------- 5. Pausar pedidos ---------- */
   async function guardarPausa(hasta){
@@ -174,18 +173,7 @@
       +(pag.length?'<div class="pdnLbl">Ya te pagamos (últimos 60 días)</div>'+pag.slice(0,40).map(p=>fila(p,p.negocio_pagado_monto??sub(p),'pagado el '+fH(p.negocio_pagado_en)+(p.negocio_pagado_metodo?' · '+p.negocio_pagado_metodo:''))).join(''):'');
   }
 
-  /* ---------- 2. Calificaciones ---------- */
-  async function calificaciones(){
-    const b=hoja('Calificaciones');if(!b)return;
-    let L;try{L=await leerCal()}catch(e){L=[]}
-    if(!L.length){b.innerHTML='<p class="pdnMut">Todavía no tienes calificaciones. Cuando tus clientes califiquen sus pedidos, las verás aquí.</p>';return}
-    const dist=[5,4,3,2,1].map(n=>[n,L.filter(c=>Math.round(c.estrellas_negocio)===n).length]);
-    const st=v=>'★'.repeat(Math.round(v))+'☆'.repeat(5-Math.round(v));
-    b.innerHTML='<div class="pdnCal"><b>'+calProm.toFixed(1)+'</b><span class="pdnStars">'+st(calProm)+'</span><small>'+L.length+' calificación'+(L.length===1?'':'es')+'</small></div>'
-      +'<div class="pdnDist">'+dist.map(([n,c])=>'<div><span>'+n+'★</span><i><s style="width:'+(L.length?Math.round(c*100/L.length):0)+'%"></s></i><b>'+c+'</b></div>').join('')+'</div>'
-      +'<div class="pdnLbl">Comentarios recientes</div>'+(L.filter(c=>c.comentario).slice(0,25).map(c=>'<div class="pdnRow"><span><b class="pdnStars">'+st(c.estrellas_negocio)+'</b><small>'+E(c.comentario)+' · '+E(fH(c.creado_en))+'</small></span></div>').join('')||'<p class="pdnMut">Sin comentarios todavía.</p>');
-    tools();
-  }
+  
 
   /* ---------- 7 y 9. Reportes (incluye tiempo real de preparación) ---------- */
   async function reportes(dias){
@@ -282,6 +270,6 @@
   }
 
   let n=0;
-  setInterval(()=>{if(!R()||!D())return;n++;try{tools()}catch(e){}try{botonAnular()}catch(e){}if(n%10===1)try{vigilar()}catch(e){}if(n===3||n%600===0)leerCal().then(tools).catch(()=>{})},1000);
-  window.pdNeg={pausa,agotados,pagos,reportes,calificaciones};
+  setInterval(()=>{if(!R()||!D())return;n++;try{tools()}catch(e){}try{botonAnular()}catch(e){}if(n%10===1)try{vigilar()}catch(e){}if(n===3)try{tools()}catch(e){}},1000);
+  window.pdNeg={pausa,agotados,pagos,reportes};
 })();
