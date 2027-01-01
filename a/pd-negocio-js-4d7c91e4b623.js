@@ -107,7 +107,7 @@ async function enter(uid){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('logout').classList.remove('hidden');$('nav').classList.remove('hidden');
   switchPanelTab('pedidos');
   try{await ensureDefaultCategories()}catch(e){console.warn('Categorías predeterminadas no creadas:',e?.message||e)}
-  await loadCategories();await loadProducts();await loadBusinessOrders();if(window.pidemasBusinessOrdersTimer)clearInterval(window.pidemasBusinessOrdersTimer);window.pidemasBusinessOrdersTimer=setInterval(()=>{if(restaurant?.id)loadBusinessOrders()},8000)
+  await loadCategories();await loadProducts();await loadBusinessOrders();if(window.pidemasBusinessOrdersTimer)clearInterval(window.pidemasBusinessOrdersTimer);window.pidemasBusinessOrdersTimer=setInterval(async()=>{if(!restaurant?.id||document.hidden)return;/* consulta liviana (solo id y estado); la carga completa solo si algo cambió, o cada 2 min */try{const r=await db.from('pedidos').select('id,estado,pago_confirmado,motorizado_id').eq('negocio_id',restaurant.id).order('creado_en',{ascending:false}).limit(100);if(r.error)return;const sig=JSON.stringify(r.data||[]);const ya=Date.now()-(window.__pdNegFull||0)>120000;if(sig!==window.__pdNegSig||ya){window.__pdNegSig=sig;window.__pdNegFull=Date.now();loadBusinessOrders()}}catch(_){}},8000)
 }
 function defaultCategoryNames(){
   const name=String(restaurant?.nombre||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
